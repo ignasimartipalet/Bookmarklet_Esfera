@@ -198,6 +198,23 @@
             h = t && t.querySelector("thead");
           return !(h && /cognom|alumn/i.test(h.innerText));
         });
+  // Espera que la llista d'alumnes s'hagi acabat de carregar: el nombre de files amb camp de nota ha de ser estable
+  // durant 3 lectures seguides (Angular les pinta de mica en mica i abans es podia llegir una taula incompleta)
+  async function esperaFilesEstables() {
+    const t0 = Date.now();
+    let ant = "",
+      iguals = 0;
+    while (Date.now() - t0 < 12000) {
+      const tots = sRows().filter((r) => r.querySelector("td:nth-child(1)"));
+      const sig = tots.length + ":" + tots.filter((r) => ctl(r)).length;
+      if (sig === ant && tots.length) {
+        if (++iguals >= 3) return true;
+      } else iguals = 0;
+      ant = sig;
+      await sleep(400);
+    }
+    return false;
+  }
   const crumbs = () => Array.from(document.querySelectorAll("a.bread-crumb-text"));
   const rtxt = (r) => r.innerText.replace(/\s+/g, " ").trim();
   async function goList() {
@@ -881,6 +898,7 @@ function assignaNoms(files,entrades){
         }
       }
       await sleep(1000);
+      await esperaFilesEstables();
       let sc = await waitFor(
         () =>
           crumbs().find((a) => {
