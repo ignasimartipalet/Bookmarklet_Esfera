@@ -175,7 +175,11 @@
   };
   const ctl = (r) => {
     let s = r.querySelector("td:nth-child(6) select");
-    if (s) return { k: "sel", el: s };
+    // A batxillerat, quan l'alumne ja té nota apareix a la cel·la un <select> NP/PQ sempre desactivat
+    // al costat de l'<input> numèric (que és l'editable). Si hi ha tots dos i el select està desactivat, mana l'input.
+    const num = r.querySelector('td:nth-child(6) input[type="text"][data-ng-model="el.value"]') || r.querySelector('td:nth-child(6) input[data-ng-class]');
+    if (s && !(num && s.disabled)) return { k: "sel", el: s };
+    if (num) return { k: "inp", el: num };
     let i =
       r.querySelector('input[name="qualitativa"]') ||
       r.querySelector("input[data-ng-class]") ||
