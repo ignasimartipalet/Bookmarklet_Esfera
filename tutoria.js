@@ -46,7 +46,7 @@ var _st=(...a)=>setTimeout(...a);
   styleEl.textContent='@keyframes tutorFadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes tutorPulse{0%,100%{opacity:1}50%{opacity:0.3}}';
   document.head.ap(styleEl);
   const F="font-family:'Outfit',system-ui,sans-serif;box-sizing:border-box;";
-  let modeNoms=false,aturat=false;
+  let modeNoms=false,aturat=false,polOw=false,respectats=0;
 
   function detectarBatxTutoria(){
     const primerSelect=_q("select[data-ng-model='contingut.qualitativa']");
@@ -178,11 +178,16 @@ var _st=(...a)=>setTimeout(...a);
     return null;
   }
 
+  function escriuCom(ta,c){
+    if(!polOw&&ta.value.trim()!==''){respectats++;return;}
+    ta.value=c;ta.dispatchEvent(new InputEvent("input",{bubbles:true}));
+  }
   function posarTS(val){
     const sel=gTSSelect();
     if(!sel)return false;
     const v=normalitzaTS(val);
     if(!v)return true;
+    if(!polOw){const cur=sel.value;if(cur&&!/^(\?|string:|object:null|undefined:undefined)?$/.test(cur)&&sel.selectedIndex>0){respectats++;return true;}}
     const opt=Array.from(sel.options).find(o=>o.value==='string:'+v);
     if(!opt)return false;
     sel.value=opt.value;
@@ -273,7 +278,26 @@ var _st=(...a)=>setTimeout(...a);
     ?''+F+'padding:14px 20px;font-size:14px;font-weight:600;border:2px solid #0f0f1a;border-radius:12px;background:#fff;color:#0f0f1a;cursor:pointer;display:flex;align-items:center;gap:12px'
     :''+F+'padding:14px 20px;font-size:14px;font-weight:600;border:2px solid #d1d5db;border-radius:12px;background:#fff;color:#9ca3af;cursor:not-allowed;display:flex;align-items:center;gap:12px');
 
-  let mH='<div style="'+F+'text-align:center"><div style="width:52px;height:52px;background:#0f0f1a;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px">🎓</div><h2 style="'+F+'margin:0 0 6px;font-size:21px;font-weight:700;color:#0f0f1a">Eina de Tutoria'+(batxAmbInputs?' (batxillerat)':'')+'</h2><p style="'+F+'margin:0 0 28px;font-size:13px;color:#9ca3af">Selecciona l\'acció que vols executar</p><div style="display:flex;flex-direction:column;gap:10px"><button id="btn1" style="'+F+'padding:14px 20px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#0f0f1a;color:#fff;cursor:pointer;display:flex;align-items:center;gap:12px">💬<span>Comentaris de tutor</span></button><button id="btnTS" style="'+btnTSStyle+'">📝<span>Treball de Síntesi</span>'+(teTS?'':'<span style="font-size:11px;margin-left:auto;color:#9ca3af">No disponible</span>')+'</button><button id="btn2" style="'+F+'padding:14px 20px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#0f0f1a;color:#fff;cursor:pointer;display:flex;align-items:center;gap:12px">📋<span>Acta de tutoria</span></button><button id="btn4" style="'+btn4Style+'">⚡<span>Comentaris + Treball de Síntesi</span>'+(teTS?'':'<span style="font-size:11px;margin-left:auto;color:#9ca3af">No disponible</span>')+'</button><button id="btn3" style="'+F+'padding:14px 20px;font-size:14px;font-weight:600;border:2px solid #0f0f1a;border-radius:12px;background:#fff;color:#0f0f1a;cursor:pointer;display:flex;align-items:center;gap:12px">⚡<span>Comentaris + Acta a la vegada</span></button><button id="btnCO" style="'+btnCOStyle+'">🧭<span>Consell orientador</span>'+(teResumAvaluacio?'':'<span style="font-size:11px;margin-left:auto;color:#9ca3af">No disponible</span>')+'</button><button id="btnInfo" style="'+F+'padding:10px 20px;font-size:13px;font-weight:500;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:#6b7280;cursor:pointer;margin-top:2px">ℹ️ Com funciona</button><button id="btnX" style="'+F+'padding:10px 20px;font-size:13px;font-weight:500;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:#9ca3af;cursor:pointer;margin-top:2px">Cancel·lar</button><p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:14px;margin-bottom:0">© 2026 Ignasi Martí Palet</p><div></div>';
+  const chipOn='border:2px solid #0f0f1a;background:#0f0f1a;color:#fff';
+  const chipOff='border:2px solid #d1d5db;background:#fff;color:#0f0f1a';
+  const chipDis='border:2px solid #e5e7eb;background:#f9fafb;color:#c0c4cc;cursor:not-allowed';
+  const chipH=(k,ic,txt,dis,sub)=>'<div class="tChip" data-k="'+k+'" data-dis="'+(dis?1:0)+'" style="'+F+'padding:12px 14px;font-size:14px;font-weight:600;border-radius:12px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;text-align:left;transition:all .12s;'+(dis?chipDis:chipOff)+'"><span style="font-size:18px">'+ic+'</span><span style="flex:1">'+txt+(sub?'<span style="display:block;font-size:11px;font-weight:400;opacity:.7">'+sub+'</span>':'')+'</span><span class="tCk" style="font-size:15px"></span></div>';
+  let mH='<div style="'+F+'text-align:center"><div style="width:52px;height:52px;background:#0f0f1a;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px">🎓</div><h2 style="'+F+'margin:0 0 4px;font-size:21px;font-weight:700;color:#0f0f1a">Eina de Tutoria'+(batxAmbInputs?' (batxillerat)':'')+'</h2><p style="'+F+'margin:0 0 18px;font-size:13px;color:#9ca3af">Marca què vols fer (es poden combinar)</p>'
+ +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+ +chipH('C','💬','Comentaris de tutor',false)
+ +chipH('TS','📝','Treball de Síntesi',!teTS,teTS?'':'No disponible')
+ +chipH('A','📋','Acta de tutoria',false)
+ +chipH('CO','🧭','Consell orientador',!teResumAvaluacio,teResumAvaluacio?'':'No disponible')
+ +'</div>'
+ +'<div style="margin-top:12px;text-align:left;font-size:11px;font-weight:600;color:#9ca3af;letter-spacing:.04em">SI JA HI HA ALGUna COSA ESCRITA</div>'.replace('ALGUna COSA ESCRITA','ALGUNA COSA ESCRITA')
+ +'<div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:6px">'
+ +chipH('OW','✏️','Sobreescriure el que ja hi ha',false,'Si no es marca, es respecta i s\'indica al final')
+ +chipH('ESB','🗑️','Esborrar comentaris generals',false,'Buida el comentari de l\'alumne actual i dels següents')
+ +'</div>'
+ +'<p id="tHint" style="'+F+'font-size:12px;color:#9ca3af;margin:12px 0 0;min-height:16px"></p>'
+ +'<button id="btnGo" style="'+F+'width:100%;margin-top:8px;padding:14px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#0f0f1a;color:#fff;cursor:pointer">Continuar →</button>'
+ +'<div style="display:flex;gap:8px;margin-top:8px"><button id="btnInfo" style="'+F+'flex:1;padding:10px;font-size:13px;font-weight:500;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:#6b7280;cursor:pointer">ℹ️ Com funciona</button><button id="btnX" style="'+F+'flex:1;padding:10px;font-size:13px;font-weight:500;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:#9ca3af;cursor:pointer">Cancel·lar</button></div>'
+ +'<p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:14px;margin-bottom:0">© 2026 Ignasi Martí Palet</p></div>';
   let mO=cO(mH,o=>_rm(o));
   function tM(){if(mO.parentNode)_rm(mO);}
 
@@ -360,7 +384,7 @@ var _st=(...a)=>setTimeout(...a);
     return ent.cache.txt;
   }
   function acaba(prog,msg,ents){
-    sP(prog,msg);
+    sP(prog,msg+(respectats?' · '+respectats+' ja tenien valor (respectats)':''));
     if(!ents)return;
     const sobra=Array.from(new Set(ents.filter(e=>!e.usat).map(e=>e.nom)));
     if(!sobra.length)return;
@@ -530,7 +554,7 @@ var _st=(...a)=>setTimeout(...a);
     _st(()=>{const f=rows[0]&&rows[0]._c[modeNoms?0:1];if(f)f.focus();},120);
   }
 
-  function o1(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let prog=cP("Comentaris: 0"+tot);function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=cm.length){sP(prog,"Tots els comentaris processats! ✓");return;}sP(prog,"Comentaris: "+(i+1)+tot);let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);let c=(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c!==""){ta.value=c;ta.dispatchEvent(new InputEvent("input",{bubbles:true}));sC.click();}_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.disabled){acaba(prog,"Tots els comentaris processats! ✓",ent);return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}},200);}if(noms)iniciaNoms([ent],run,()=>prog.remove());else run();});}
+  function o1(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let prog=cP("Comentaris: 0"+tot);function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=cm.length){sP(prog,"Tots els comentaris processats! ✓");return;}sP(prog,"Comentaris: "+(i+1)+tot);let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);let c=(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c!==""){escriuCom(ta,c);sC.click();}_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.disabled||(noms&&ent.every(e=>e.usat))){acaba(prog,"Tots els comentaris processats! ✓",ent);return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}},200);}if(noms)iniciaNoms([ent],run,()=>prog.remove());else run();});}
 
   // ── FUNCIÓ: NOMÉS TREBALL DE SÍNTESI ──
   function oTS(){tM();dTS(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let ts=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+ts.length;let prog=cP("TS: 0"+tot);
@@ -544,15 +568,15 @@ var _st=(...a)=>setTimeout(...a);
   function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=ts.length){sP(prog,"Treball de Síntesi processat! ✓");return;}sP(prog,"TS: "+(i+1)+tot);
   esperaTS(()=>{posarTS(noms?textAlumne(ent,i):ts[i]);
   let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();
-  let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")){acaba(prog,"Treball de Síntesi processat! ✓",ent);return;}angular.element(next).triggerHandler('click');i++;if(noms)_st(run,7000);else run();}},500);});}if(noms)iniciaNoms([ent],run,()=>prog.remove());else run();});}
+  let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")||(noms&&ent.every(e=>e.usat))){acaba(prog,"Treball de Síntesi processat! ✓",ent);return;}angular.element(next).triggerHandler('click');i++;if(noms)_st(run,7000);else run();}},500);});}if(noms)iniciaNoms([ent],run,()=>prog.remove());else run();});}
 
   // ── FUNCIÓ: COMENTARIS + TREBALL DE SÍNTESI ──
   function o4(){tM();dCTS(function(textC,textT){if(!textC.trim()&&!textT.trim())return;let noms=modeNoms;let entC=noms?parseNoms(textC):null;let entT=noms?parseNoms(textT):null;let ents=noms?entC.concat(entT):null;let cm=noms?[]:textC.split("\n");let ts=noms?[]:textT.split("\n");let i=0;let total=Math.max(cm.length,ts.length);let tot=noms?"":" / "+total;let prog=cP("Processant: 0"+tot);
   function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}if(!noms&&i>=total){sP(prog,"Tot processat! ✓");return;}sP(prog,"Processant: "+(i+1)+tot);
   posarTS(noms?textAlumne(entT,i):(ts[i]||''));
   let c=(noms?textAlumne(entC,i):(cm[i]||"")).trim();
-  if(c!==""){let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);ta.value=c;ta.dispatchEvent(new InputEvent("input",{bubbles:true}));sC.click();dP();}},200);}else{dP();}
-  function dP(){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")){acaba(prog,"Tot processat! ✓",ents);return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}}if(noms)iniciaNoms([entC,entT].filter(l=>l&&l.length),run,()=>prog.remove());else run();});}
+  if(c!==""){let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);escriuCom(ta,c);sC.click();dP();}},200);}else{dP();}
+  function dP(){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")||(noms&&ents.every(e=>e.usat))){acaba(prog,"Tot processat! ✓",ents);return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}}if(noms)iniciaNoms([entC,entT].filter(l=>l&&l.length),run,()=>prog.remove());else run();});}
 
   // ── FUNCIÓ: CONSELL ORIENTADOR ──
   function oCO(){
@@ -602,7 +626,8 @@ var _st=(...a)=>setTimeout(...a);
 
           const c=(noms?textAlumne(ent,i):(co[i]||"")).trim();
 
-          if(c!==""){
+          if(c!==""&&!polOw&&ta.value.trim()!==""){respectats++;}
+          else if(c!==""){
             // Escriu el consell via Angular per assegurar el binding
             try{
               const scope=angular.element(ta).scope();
@@ -634,7 +659,7 @@ var _st=(...a)=>setTimeout(...a);
               if(found){
                 clearInterval(wS);
                 let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");
-                if(!next||next.hasAttribute("disabled")){
+                if(!next||next.hasAttribute("disabled")||(noms&&ent.every(e=>e.usat))){
                   acaba(prog,"Consell orientador processat! ✓",ent);
                   return;
                 }
@@ -741,27 +766,80 @@ var _st=(...a)=>setTimeout(...a);
     },100);}
 
   function aA(){acaba(prog,aturat?"Aturat · resum parcial":"Tot processat! ✓",ent);mR(total,mm,sm,al);}
-  function dP(last){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);if(last||aturat){aA();return;}let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")){aA();return;}angular.element(next).triggerHandler('click');i++;_st(rC,7000);}},500);},2000);}
-  function eC(last,c0){let c=c0!==undefined?c0:(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c===""){dP(last);return;}let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(()=>eC(last,c),500);return;}oB.click();let wM=setInterval(function(){let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);ta.value=c;ta.dispatchEvent(new InputEvent("input",{bubbles:true}));sC.click();dP(last);}},200);}
+  function dP(last){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);if(last||aturat||(noms&&ent.every(e=>e.usat))){aA();return;}let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")){aA();return;}angular.element(next).triggerHandler('click');i++;_st(rC,7000);}},500);},2000);}
+  function eC(last,c0){let c=c0!==undefined?c0:(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c===""){dP(last);return;}let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(()=>eC(last,c),500);return;}oB.click();let wM=setInterval(function(){let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);escriuCom(ta,c);sC.click();dP(last);}},200);}
   function rC(){if(aturat){aA();return;}sP(prog,"Processant: "+(i+1)+tot);eE(()=>{pD();let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");let isLast=!next||next.hasAttribute("disabled");eC(isLast);});}if(noms)iniciaNoms([ent],rC,()=>prog.remove());else rC();});}
 
+  const selMenu=new Set();
+  function oEsb(){
+    tM();
+    let ov=cO('<div style="'+F+'text-align:center"><div style="font-size:34px;margin-bottom:8px">🗑️</div><h2 style="'+F+'margin:0 0 8px;font-size:19px;font-weight:700;color:#0f0f1a">Esborrar comentaris generals</h2><p style="'+F+'font-size:13px;color:#6b7280;line-height:1.5;margin:0 0 16px">S\'esborrarà el comentari general de l\'alumne actual i de tots els següents. No es pot desfer.</p><div style="display:flex;gap:10px"><button id="esbNo" style="'+F+'flex:1;padding:12px;font-size:14px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:#9ca3af;cursor:pointer">Cancel·lar</button><button id="esbSi" style="'+F+'flex:2;padding:12px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#dc2626;color:#fff;cursor:pointer">Esborrar</button></div></div>',null);
+    _st(()=>{
+      const no=_id('esbNo'),si=_id('esbSi');
+      if(no)no.onclick=()=>{if(ov.parentNode)_rm(ov);};
+      if(si)si.onclick=()=>{if(ov.parentNode)_rm(ov);esborra();};
+    },50);
+  }
+  function esborra(){
+    let i=0,n=0;let prog=cP("Esborrant: 0");
+    function run(){
+      if(aturat){sP(prog,"Aturat · "+n+" alumnes esborrats");return;}
+      sP(prog,"Esborrant: "+(i+1));
+      let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}
+      oB.click();
+      let wM=setInterval(function(){
+        if(aturat){clearInterval(wM);sP(prog,"Aturat · "+n+" alumnes esborrats");return;}
+        let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");
+        if(ta&&sC){clearInterval(wM);
+          if(ta.value.trim()!==""){ta.value="";ta.dispatchEvent(new InputEvent("input",{bubbles:true}));n++;}
+          sC.click();
+          _st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();
+            let wS=setInterval(function(){
+              if(aturat){clearInterval(wS);sP(prog,"Aturat · "+n+" alumnes esborrats");return;}
+              let found=false;_qa(".alert-success").forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});
+              if(found){clearInterval(wS);
+                let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");
+                if(!next||next.disabled||next.hasAttribute("disabled")){sP(prog,"Fet · "+n+" comentaris esborrats ✓");return;}
+                angular.element(next).triggerHandler('click');i++;_st(run,7000);}
+            },500);},2000);
+        }
+      },200);
+    }
+    run();
+  }
   function bindTutoriaButtons(){
-    let b1=_id("btn1");
-    let b2=_id("btn2");
-    let b3=_id("btn3");
-    let bts=_id("btnTS");
-    let b4=_id("btn4");
-    let bco=_id("btnCO");
-    let bi=_id("btnInfo");
-    let bx=_id("btnX");
-    if(b1)b1.onclick=o1;
-    if(b2)b2.onclick=o2;
-    if(b3)b3.onclick=o3;
-    if(bts&&teTS)bts.onclick=oTS;
-    if(b4&&teTS)b4.onclick=o4;
-    if(bco&&teResumAvaluacio)bco.onclick=oCO;
+    const chips=Array.from(document.querySelectorAll('.tChip'));
+    const go=_id('btnGo'),hint=_id('tHint');
+    selMenu.clear();
+    const RUN={'C':o1,'TS':oTS,'A':o2,'C+TS':o4,'A+C':o3,'CO':oCO,'ESB':oEsb};
+    const key=()=>['C','TS','A','CO','ESB'].filter(k=>selMenu.has(k)).join('+').replace('C+A','A+C');
+    function paint(){
+      chips.forEach(c=>{
+        const k=c.getAttribute('data-k');if(c.getAttribute('data-dis')==='1')return;
+        const on=selMenu.has(k)||(k==='OW'&&polOw);
+        c.style.cssText=c.style.cssText.replace(/border:[^;]*;|background:[^;]*;|color:[^;]*;/g,'');
+        c.style.cssText+=';'+(on?chipOn:chipOff);
+        const ck=c.querySelector('.tCk');if(ck)ck.textContent=on?'✓':'';
+      });
+      const kk=key();const ok=!!RUN[kk];
+      if(go){go.disabled=!ok;go.style.opacity=ok?'1':'.4';go.style.cursor=ok?'pointer':'not-allowed';}
+      if(hint)hint.textContent=!selMenu.size?'Tria almenys una acció':(ok?'':'Aquesta combinació no està disponible');
+    }
+    chips.forEach(c=>{c.onclick=()=>{
+      const k=c.getAttribute('data-k');if(c.getAttribute('data-dis')==='1')return;
+      if(k==='OW'){polOw=!polOw;paint();return;}
+      if(selMenu.has(k)){selMenu.delete(k);}
+      else{
+        if(k==='CO'||k==='ESB')selMenu.clear();else{selMenu.delete('CO');selMenu.delete('ESB');}
+        selMenu.add(k);
+      }
+      paint();
+    };});
+    if(go)go.onclick=()=>{const f=RUN[key()];if(!f)return;respectats=0;f();};
+    const bi=_id('btnInfo'),bx=_id('btnX');
     if(bi)bi.onclick=sInfoA;
     if(bx)bx.onclick=tM;
+    paint();
   }
   _st(bindTutoriaButtons,100);
 })();
