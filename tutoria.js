@@ -300,6 +300,55 @@ var _st=(...a)=>setTimeout(...a);
  +'<p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:14px;margin-bottom:0">© 2026 Ignasi Martí Palet</p></div>';
   let mO=cO(mH,o=>_rm(o));
   function tM(){if(mO.parentNode)_rm(mO);}
+  // ── PÀGINA DEL GRUP (llista de tots els alumnes) ──
+  let llMode=false,llCib=[],llPos=0;
+  const NEXT_SEL="a[data-ng-click=\"canviAlumne('next')\"]";
+  const enLlista=()=>!!_q('table[data-st-table="matriculaAlumneAva"]')&&!_q("select[data-ng-model='contingut.qualitativa']");
+  const llFiles=()=>Array.from(document.querySelectorAll('tr[data-ng-repeat^="alumne in"]')).filter(r=>r.querySelector('a[data-ng-click^="toQualificacions"]'));
+  const llNom=r=>{const td=r.querySelectorAll('td');return td[1]?td[1].textContent:'';};
+  function fi(next){return llMode?llPos>=llCib.length-1:(!next||next.disabled||next.hasAttribute("disabled"));}
+  function esperaCond(cond,cb,ms){let t=0;const iv=setInterval(()=>{if(aturat){clearInterval(iv);cb(false);return;}if(cond()){clearInterval(iv);cb(true);}else if((t+=200)>=ms){clearInterval(iv);cb(false);}},200);}
+  function entraFila(idx,cb){
+    const rows=llFiles();const a=rows[idx]&&rows[idx].querySelector('a[data-ng-click^="toQualificacions"]');
+    if(!a){cb(false);return;}
+    a.click();
+    esperaCond(()=>!!_q("select[data-ng-model='contingut.qualitativa']"),ok=>cb(ok),20000);
+  }
+  function torna(cb){
+    let n=0;
+    const iv=setInterval(()=>{
+      if(aturat){clearInterval(iv);cb(false);return;}
+      if(enLlista()&&llFiles().length){clearInterval(iv);cb(true);return;}
+      if(n%20===0)history.back();
+      if(++n>100){clearInterval(iv);cb(false);}
+    },200);
+  }
+  function llSeg(cb){
+    const cur=llCib[llPos];llPos++;const idx=llCib[llPos];
+    if(idx===cur+1){const nx=_q(NEXT_SEL);if(nx&&!nx.hasAttribute("disabled")){angular.element(nx).triggerHandler('click');cb();return;}}
+    torna(ok=>{if(!ok){aturat=true;cb();return;}entraFila(idx,ok2=>{if(!ok2)aturat=true;cb();});});
+  }
+  function avisLlista(msg){let ov=cO('<div style="'+F+';text-align:center"><div style="font-size:34px;margin-bottom:8px">⚠️</div><p style="'+F+'font-size:14px;color:#374151;line-height:1.5;margin:0 0 16px">'+msg+'</p><button id="llOk" style="'+F+'width:100%;padding:12px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#0f0f1a;color:#fff;cursor:pointer">Tancar</button></div>',null);_st(()=>{const b=_id('llOk');if(b)b.onclick=()=>{if(ov.parentNode)_rm(ov);};},50);}
+  function arrenca(llistes,run,cancel,ordre){
+    llMode=false;
+    const nm=modeNoms&&!ordre;
+    const go=()=>{if(nm)iniciaNoms(llistes,run,cancel);else run();};
+    if(!enLlista()){go();return;}
+    const rows=llFiles();
+    if(!rows.length){avisLlista('No he trobat cap alumne a la llista.');if(cancel)cancel();return;}
+    if(nm){
+      const toks=rows.map(r=>normNom(llNom(r)));const set=new Set();
+      llistes.forEach(l=>l.forEach(e=>{if(e.t.length<2)return;const k=toks.findIndex(t=>e.t.every(x=>t.includes(x)));if(k>=0)set.add(k);}));
+      llCib=Array.from(set).sort((x,y)=>x-y);
+      if(!llCib.length){avisLlista('Cap dels noms de la teva llista coincideix amb els alumnes d\'aquesta pàgina.');if(cancel)cancel();return;}
+      llMode=true;llPos=0;
+    }
+    entraFila(nm?llCib[0]:0,ok=>{
+      if(!ok){llMode=false;avisLlista('No he pogut entrar a l\'alumne.');if(cancel)cancel();return;}
+      _st(go,nm?2500:4000);
+    });
+  }
+
 
   function sInfoA(){
     const box=mO.firstElementChild;
@@ -554,7 +603,7 @@ var _st=(...a)=>setTimeout(...a);
     _st(()=>{const f=rows[0]&&rows[0]._c[modeNoms?0:1];if(f)f.focus();},120);
   }
 
-  function o1(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let prog=cP("Comentaris: 0"+tot);function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=cm.length){sP(prog,"Tots els comentaris processats! ✓");return;}sP(prog,"Comentaris: "+(i+1)+tot);let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);let c=(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c!==""){escriuCom(ta,c);sC.click();}_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.disabled||(noms&&ent.every(e=>e.usat))){acaba(prog,"Tots els comentaris processats! ✓",ent);return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}},200);}if(noms)iniciaNoms([ent],run,()=>prog.remove());else run();});}
+  function o1(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let prog=cP("Comentaris: 0"+tot);function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=cm.length){sP(prog,"Tots els comentaris processats! ✓");return;}sP(prog,"Comentaris: "+(i+1)+tot);let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);let c=(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c!==""){escriuCom(ta,c);sC.click();}_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)||(noms&&ent.every(e=>e.usat))){acaba(prog,"Tots els comentaris processats! ✓",ent);return;}if(llMode){llSeg(()=>{i++;_st(run,7000);});return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}},200);}arrenca([ent],run,()=>prog.remove());});}
 
   // ── FUNCIÓ: NOMÉS TREBALL DE SÍNTESI ──
   function oTS(){tM();dTS(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let ts=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+ts.length;let prog=cP("TS: 0"+tot);
@@ -568,7 +617,7 @@ var _st=(...a)=>setTimeout(...a);
   function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=ts.length){sP(prog,"Treball de Síntesi processat! ✓");return;}sP(prog,"TS: "+(i+1)+tot);
   esperaTS(()=>{posarTS(noms?textAlumne(ent,i):ts[i]);
   let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();
-  let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")||(noms&&ent.every(e=>e.usat))){acaba(prog,"Treball de Síntesi processat! ✓",ent);return;}angular.element(next).triggerHandler('click');i++;if(noms)_st(run,7000);else run();}},500);});}if(noms)iniciaNoms([ent],run,()=>prog.remove());else run();});}
+  let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)||(noms&&ent.every(e=>e.usat))){acaba(prog,"Treball de Síntesi processat! ✓",ent);return;}if(llMode){llSeg(()=>{i++;_st(run,7000);});return;}angular.element(next).triggerHandler('click');i++;if(noms)_st(run,7000);else run();}},500);});}arrenca([ent],run,()=>prog.remove());});}
 
   // ── FUNCIÓ: COMENTARIS + TREBALL DE SÍNTESI ──
   function o4(){tM();dCTS(function(textC,textT){if(!textC.trim()&&!textT.trim())return;let noms=modeNoms;let entC=noms?parseNoms(textC):null;let entT=noms?parseNoms(textT):null;let ents=noms?entC.concat(entT):null;let cm=noms?[]:textC.split("\n");let ts=noms?[]:textT.split("\n");let i=0;let total=Math.max(cm.length,ts.length);let tot=noms?"":" / "+total;let prog=cP("Processant: 0"+tot);
@@ -576,7 +625,7 @@ var _st=(...a)=>setTimeout(...a);
   posarTS(noms?textAlumne(entT,i):(ts[i]||''));
   let c=(noms?textAlumne(entC,i):(cm[i]||"")).trim();
   if(c!==""){let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);escriuCom(ta,c);sC.click();dP();}},200);}else{dP();}
-  function dP(){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")||(noms&&ents.every(e=>e.usat))){acaba(prog,"Tot processat! ✓",ents);return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}}if(noms)iniciaNoms([entC,entT].filter(l=>l&&l.length),run,()=>prog.remove());else run();});}
+  function dP(){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)||(noms&&ents.every(e=>e.usat))){acaba(prog,"Tot processat! ✓",ents);return;}if(llMode){llSeg(()=>{i++;_st(run,7000);});return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}}arrenca([entC,entT].filter(l=>l&&l.length),run,()=>prog.remove());});}
 
   // ── FUNCIÓ: CONSELL ORIENTADOR ──
   function oCO(){
@@ -659,11 +708,11 @@ var _st=(...a)=>setTimeout(...a);
               if(found){
                 clearInterval(wS);
                 let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");
-                if(!next||next.hasAttribute("disabled")||(noms&&ent.every(e=>e.usat))){
+                if(fi(next)||(noms&&ent.every(e=>e.usat))){
                   acaba(prog,"Consell orientador processat! ✓",ent);
                   return;
                 }
-                angular.element(next).triggerHandler('click');
+                if(llMode){llSeg(()=>{i++;_st(run,7000);});return;}angular.element(next).triggerHandler('click');
                 i++;
                 let wC_gone=setInterval(function(){
                   if(!gBotoResumAvaluacio()){
@@ -678,7 +727,7 @@ var _st=(...a)=>setTimeout(...a);
           },1500);
         });
       }
-      if(noms)iniciaNoms([ent],run,()=>prog.remove());else run();
+      arrenca([ent],run,()=>prog.remove());
     });
   }
 
@@ -724,16 +773,20 @@ var _st=(...a)=>setTimeout(...a);
   function sg(){let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(next&&!next.hasAttribute("disabled")){angular.element(next).triggerHandler('click');return true;}return false;}
 
   function eE(cb){
-    let lC=0,sT=0;
+    let lC=0,sT=0,w=0;
     let int=setInterval(()=>{
+      if(aturat){clearInterval(int);cb();return;}
+      w+=100;
       let count=gElements().length;
       let bt=batxAmbInputs?true:_q("a.btn.btn-warning[data-ng-click='showCommentsModal()']");
-      if(bt&&count===lC&&count>0){sT+=100;if(sT>=500){clearInterval(int);cb();}}
+      // en grups no modificables el botó de comentaris pot no existir: passats 4 s amb elements estables continuem igualment
+      if((bt||w>=4000)&&count===lC&&count>0){sT+=100;if(sT>=500){clearInterval(int);cb();}}
       else{sT=0;lC=count;}
+      if(w>=20000){clearInterval(int);cb();}
     },100);}
 
   function acabar(){sP(prog,aturat?"Aturat · resum parcial":"Processament complet! ✓");mR(total,mm,sm,al);}
-  function loop(){eE(()=>{pr();if(!aturat&&sg()){_st(loop,150);}else{acabar();}});}loop();}
+  function loop(){eE(()=>{if(!aturat)pr();if(!aturat&&sg()){_st(loop,150);}else{acabar();}});}arrenca([],loop,()=>prog.remove(),true);}
 
   function o3(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let total=0,mm={},sm={},al=[];let prog=cP("Processant: 0"+tot);
 
@@ -757,18 +810,22 @@ var _st=(...a)=>setTimeout(...a);
     sm[total]=susp;al.push({num:total+1,count:susp,mats:matsSusp});total++;}
 
   function eE(cb){
-    let lC=0,sT=0;
+    let lC=0,sT=0,w=0;
     let int=setInterval(()=>{
+      if(aturat){clearInterval(int);cb();return;}
+      w+=100;
       let count=gElements().length;
       let bt=batxAmbInputs?true:_q("a.btn.btn-warning[data-ng-click='showCommentsModal()']");
-      if(bt&&count===lC&&count>0){sT+=100;if(sT>=500){clearInterval(int);cb();}}
+      // en grups no modificables el botó de comentaris pot no existir: passats 4 s amb elements estables continuem igualment
+      if((bt||w>=4000)&&count===lC&&count>0){sT+=100;if(sT>=500){clearInterval(int);cb();}}
       else{sT=0;lC=count;}
+      if(w>=20000){clearInterval(int);cb();}
     },100);}
 
   function aA(){acaba(prog,aturat?"Aturat · resum parcial":"Tot processat! ✓",ent);mR(total,mm,sm,al);}
-  function dP(last){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);if(last||aturat||(noms&&ent.every(e=>e.usat))){aA();return;}let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(!next||next.hasAttribute("disabled")){aA();return;}angular.element(next).triggerHandler('click');i++;_st(rC,7000);}},500);},2000);}
+  function dP(last){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);if(last||aturat||(noms&&ent.every(e=>e.usat))){aA();return;}let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)){aA();return;}if(llMode){llSeg(()=>{i++;_st(rC,7000);});return;}angular.element(next).triggerHandler('click');i++;_st(rC,7000);}},500);},2000);}
   function eC(last,c0){let c=c0!==undefined?c0:(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c===""){dP(last);return;}let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(()=>eC(last,c),500);return;}oB.click();let wM=setInterval(function(){let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);escriuCom(ta,c);sC.click();dP(last);}},200);}
-  function rC(){if(aturat){aA();return;}sP(prog,"Processant: "+(i+1)+tot);eE(()=>{pD();let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");let isLast=!next||next.hasAttribute("disabled");eC(isLast);});}if(noms)iniciaNoms([ent],rC,()=>prog.remove());else rC();});}
+  function rC(){if(aturat){aA();return;}sP(prog,"Processant: "+(i+1)+tot);eE(()=>{if(aturat){aA();return;}pD();let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");let isLast=fi(next);eC(isLast);});}arrenca([ent],rC,()=>prog.remove());});}
 
   const selMenu=new Set();
   function oEsb(){
