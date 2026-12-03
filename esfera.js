@@ -2,7 +2,7 @@
    El bookmarklet només carrega aquest fitxer. Aquest detecta la pàgina i carrega el mòdul que toca.
    Mòduls: tutoria.js · tutor-final.js · batx-final.js · notes.js · optatives.js */
 (function(){
-var VERSIO='2.5';
+var VERSIO='2.6';
 if(window.esferaLoaded)return;
 window.esferaLoaded=true;
 window.ESFERA_VERSIO=VERSIO;
@@ -65,10 +65,15 @@ function ajuda(){
 }
 
 // ── ENRUTAMENT (l'ordre importa: el primer que coincideix guanya) ──
-if(isA)carrega('tutoria');
-else if(isLIT)carrega('tutor-final');
-else if(isGRUPS)carrega('optatives');
-else if(isBATX)carrega('batx-final');
-else if(isM)carrega('notes');
-else ajuda();
+function resta(){
+  if(isLIT)carrega('tutor-final');
+  else if(isGRUPS)carrega('optatives');
+  else if(isBATX)carrega('batx-final');
+  else if(isM)carrega('notes');
+  else ajuda();
+}
+var isLLISTA=function(){return !!_q('table[data-st-table="matriculaAlumneAva"]');};
+// «Qualificacions per grup i alumne» (llista o alumne) → sempre Tutoria, sense esperar que la pàgina acabi de carregar
+if(isA||isLLISTA()||/parcialAvaluacioGrupAlumne/i.test(window.location.href))carrega('tutoria');
+else resta();
 })();
