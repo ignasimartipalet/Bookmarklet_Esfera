@@ -50,7 +50,7 @@ var _st=(...a)=>setTimeout(...a);
     return Array.from(_qa('table[data-st-table="dummyStudents"] tbody tr')).filter(r=>{
       const inp=r.querySelector('input[name="qualitativa"]');
       const gris=r.querySelector('.cursiva');
-      return inp&&!inp.disabled&&!gris;
+      return inp&&!gris;
     });
   }
   function gN(row){
@@ -102,11 +102,13 @@ var _st=(...a)=>setTimeout(...a);
     return v.trim();
   }
 
-  function aN(text,idx2,wM,rep){
+  function blocatNota(r){const i=r.querySelector('input[name="qualitativa"]');return !!(i&&i.disabled);}
+  function aN(text,idx2,wM,rep,bM){
     rep=rep||{err:[],bloc:[],sense:[]};
     const vals=text.split('\n').map(s=>s.trim());
     const rows=gR();
-    const tg=idx2!==null?idx2.map(i=>rows[i]):rows;
+    let tg=idx2!==null?idx2.map(i=>rows[i]):rows;
+    if(bM==='saltar')tg=tg.filter(r=>r&&!blocatNota(r));
     const sk=[];
     tg.forEach((row,i)=>{if(row&&(vals[i]||'')===''&&!rN(row))rep.sense.push(gN(row));});
     for(let i=tg.length;i<vals.length;i++){if(vals[i])rep.err.push('línia '+(i+1)+' (sobra: no hi ha alumne)');}
@@ -115,6 +117,8 @@ var _st=(...a)=>setTimeout(...a);
       if(wM==='skip'&&rN(row)){sk.push(gN(row));continue;}
       let v=vals[i];if(v==='')continue;
       if(!notaValida(v)){rep.err.push(gN(row)+' ('+v+')');continue;}
+      const inpB=row.querySelector('input[name="qualitativa"]');
+      if(inpB&&inpB.disabled){rep.bloc.push(gN(row));continue;}
       v=v.replace(',','.');
       let ok=false;
       try{
@@ -337,7 +341,7 @@ var _st=(...a)=>setTimeout(...a);
   function sF(mode,idx2,wM,useNames,prev){
     prev=prev||{n:'',c:''};
     md.innerHTML='';md.style.width='420px';md.ap(mkCtx());if(idx2!==null)md.ap(mkBack(()=>sPk(mode,wM)));
-    let confirmat=false,chEl=null;
+    let confirmat=false,chEl=null,bM=null;
     md.style.width='min(640px,92vw)';
     const hasN=true,hasC=true;
     const cols=[{k:'nom',t:'Nom alumne',w:'1.6fr'}].concat(hasN?[{k:'nota',t:'Nota',w:'.6fr'}]:[]).concat(hasC?[{k:'com',t:'Comentari',w:'2fr'}]:[]);
@@ -464,7 +468,7 @@ var _st=(...a)=>setTimeout(...a);
     clr.onclick=()=>{gridRows.forEach((tr,r)=>{cellsOf(tr).forEach((x,ci)=>{if(ci===0&&!modeNoms)return;x.value='';});});gInfo.textContent='';gSync();reset();};
     const warn=_c('div');warn.style.cssText='font-size:12px;color:#c0392b;margin:0 0 10px;line-height:1.5;';md.ap(warn);
     const ap=_c('button');ap.textContent=lbls[mode];ap.style.cssText=`width:100%;padding:11px;border:none;border-radius:8px;background:${clrs[mode]};color:#fff;font-size:14px;font-weight:500;cursor:pointer;`;
-    const reset=()=>{confirmat=false;ap.textContent=lbls[mode];warn.textContent='';if(chEl){chEl.remove();chEl=null;ap.style.display='';}};
+    const reset=()=>{confirmat=false;bM=null;ap.textContent=lbls[mode];warn.textContent='';if(chEl){chEl.remove();chEl=null;ap.style.display='';}};
     ap.onclick=()=>{
       const GL=gLlegeix(),useNames=modeNoms;
       if(useNames){
@@ -479,6 +483,20 @@ var _st=(...a)=>setTimeout(...a);
       }
       const doN=GL.some(o=>o.nota),doC=GL.some(o=>o.com);
       if(!doN&&!doC){warn.textContent='⚠️ Enganxa alguna nota o algun comentari a la graella.';return;}
+      if(!useNames&&doN&&bM===null){
+        const blq=filesObjectiu(idx2).filter(r=>r&&blocatNota(r));
+        if(blq.length){
+          warn.textContent='⚠️ '+(blq.length>1?blq.length+' alumnes tenen el camp de la nota bloquejat':'1 alumne té el camp de la nota bloquejat')+' ('+blq.slice(0,4).map(nomFila).join(', ')+(blq.length>4?'…':'')+'). Què vols fer?';
+          ap.style.display='none';
+          chEl=_c('div');
+          const mkB=(txt,bg,v)=>{const b=_c('button');b.textContent=txt;b.style.cssText='display:block;width:100%;padding:10px;margin-bottom:6px;border:none;border-radius:8px;background:'+bg+';color:#fff;font-size:13px;font-weight:500;cursor:pointer;';b.onclick=()=>{bM=v;chEl.remove();chEl=null;ap.style.display='';warn.textContent='';};return b;};
+          chEl.ap(mkB('Saltar-los: les notes van als alumnes amb camp editable','#2563eb','saltar'));
+          chEl.ap(mkB("Mantenir l'ordre: no posar la nota d'aquests alumnes",'#e67e22','mantenir'));
+          md.insertBefore(chEl,ap);
+          return;
+        }
+        bM='mantenir';
+      }
       if(wM===null||wM===undefined){
         const cN=doN&&hN(),cC=doC&&hC();
         if(cN||cC){
@@ -495,6 +513,7 @@ var _st=(...a)=>setTimeout(...a);
       }
       const avisos=[];const sugsAll=[];
       const tgR=filesObjectiu(idx2);
+      const tgN=bM==='saltar'?tgR.filter(r=>r&&!blocatNota(r)):tgR;
       function prepara(txt,etq){
         if(!useNames)return txt;
         const r=alineaNoms(txt,idx2);
@@ -510,12 +529,12 @@ var _st=(...a)=>setTimeout(...a);
         const probs=[];
         const mal=liniesNoNota(nTxt);
         if(mal.length){
-          const llista=mal.slice(0,5).map(i=>(useNames?'':'línia '+(i+1)+' – ')+(tgR[i]?nomFila(tgR[i]):'?'));
+          const llista=mal.slice(0,5).map(i=>(useNames?'':'línia '+(i+1)+' – ')+(tgN[i]?nomFila(tgN[i]):'?'));
           probs.push('Aquests valors no semblen una nota ('+llista.join('; ')+(mal.length>5?'…':'')+'). '+(useNames?'':'Has copiat també els noms? Prova el mode amb noms.'));
         }
         if(!useNames){
           const nl=nTxt.replace(/\s+$/,'')===''?0:nTxt.replace(/\s+$/,'').split('\n').length;
-          if(nl>tgR.length)probs.push('Has enganxat '+nl+' línies però la taula només té '+tgR.length+' alumnes.');
+          if(nl>tgN.length)probs.push('Has enganxat '+nl+' línies però la taula només té '+tgN.length+' alumnes'+(tgN.length<tgR.length?' amb el camp de la nota editable':'')+'.');
         }
         if(probs.length){
           warn.textContent='⚠️ '+probs.join(' ')+' Si vols continuar igualment, torna a prémer el botó.';
@@ -524,7 +543,7 @@ var _st=(...a)=>setTimeout(...a);
         }
       }
       const rep={err:[],bloc:[],sense:[]};
-      const skN=doN?aN(nTxt,idx2,wM,rep):[];
+      const skN=doN?aN(nTxt,idx2,wM,rep,bM):[];
       const senseC=[];
       if(doC){const ls=cTxt.split('\n');tgR.forEach((row,i)=>{if(!(ls[i]||'').trim()&&!hasComment(row))senseC.push(nomFila(row));});}
       function aplicaSug(sel){
