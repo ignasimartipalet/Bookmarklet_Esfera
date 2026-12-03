@@ -213,12 +213,46 @@
     <p class="hint">Arrossega aquest botó a la barra de marcadors.</p>
   </div>
 
-  <h2>Què pot fer</h2>
+  <h3>Si no pots arrossegar-lo</h3>
+  <p>Copia el codi, crea un marcador nou i enganxa’l al camp de l’adreça (URL).</p>
+  <div class="fb">
+    <label for="code">🎓 Assistent Esfer@</label>
+    <textarea id="code" readonly></textarea>
+    <button id="copy" type="button">Copia el codi</button>
+  </div>
+
+  <h3>Com s’instal·la</h3>
+  <ol>
+    <li>Mostra la barra de marcadors: <strong>Ctrl+Maj+B</strong> (Windows/Linux) o <strong>Cmd+Maj+B</strong> (Mac).</li>
+    <li>Arrossega el botó de dalt cap a la barra.</li>
+    <li>Obre la pàgina d’Esfer@ on el vulguis fer servir i fes clic al marcador. No cal instal·lar res més quan hi hagi novetats: s’actualitza sol.</li>
+  </ol>
+
+
+
+  <h2>En resum</h2>
   <ul class="feat">
-    <li><strong>📝 Notes i comentaris</strong>ESO i Batxillerat (parcial i final; a batxillerat les notes són numèriques). Omple les notes i els comentaris enganxant-los des d’Excel o Sheets, per ordre de la taula o amb els noms dels alumnes. <em>On:</em> a les pantalles de qualificacions <strong>per grup i matèria</strong> (una fila per alumne).</li>
-    <li><strong>🎓 Tutoria</strong>Comentaris, Treball de Síntesi i consell orientador de tots els alumnes (es poden combinar en una sola passada), i l’acta de tutoria amb el resum de suspesos. <em>On:</em> a la pantalla de <strong>grup i alumne</strong>, començant pel primer alumne. També inclou els <strong>comentaris de tutor i el consell orientador de l’avaluació final</strong>, a les pantalles de comentaris generals i de consell orientador del grup.</li>
-    <li><strong>🗂️ Optatives per grups</strong>Omple de cop notes i comentaris d’una matèria en diversos grups, a ESO i a batxillerat. <em>On:</em> a la <strong>llista de grups</strong> de Qualificacions per grup i matèria, o amb el botó «Optatives per grups» de les pantalles de notes.</li>
+    <li><strong>📝 Notes i comentaris</strong>
+      <em>On:</em> pantalles de qualificacions <strong>per grup i matèria</strong>.<br>
+      <em>Què fa:</em> omple notes i/o comentaris des d’una graella (ESO i batxillerat, parcial i final).<br>
+      <em>Com:</em> clic al marcador → enganxa Nom/Nota/Comentari → <strong>Aplicar</strong>.</li>
+    <li><strong>🎓 Tutoria</strong>
+      <em>On:</em> pantalla <strong>grup i alumne</strong> (el primer alumne), o comentaris generals / consell orientador de l’avaluació final.<br>
+      <em>Què fa:</em> comentaris de tutor, Treball de Síntesi, consell orientador i acta de suspesos.<br>
+      <em>Com:</em> clic al marcador → marca què vols fer → enganxa les dades → <strong>Continuar</strong>.</li>
+    <li><strong>🗂️ Optatives per grups</strong>
+      <em>On:</em> <strong>llista de grups</strong> de Qualificacions per grup i matèria.<br>
+      <em>Què fa:</em> omple notes i comentaris d’una matèria en diversos grups (ESO i batxillerat).<br>
+      <em>Com:</em> clic al marcador → enganxa la llista → marca els grups → <strong>Executar</strong>.</li>
   </ul>
+  <ul>
+    <li><strong>Per ordre</strong> (la fila 1 és el primer alumne) o <strong>amb noms</strong> (en qualsevol ordre, amb o sense accents).</li>
+    <li>Una cel·la buida o un guió (-) vol dir que no es toca.</li>
+    <li>Si ja hi ha dades, tries si les vols sobreescriure. Amb <strong>Aturar</strong> pots parar el procés.</li>
+    <li>Mentre treballa, no tanquis ni recarreguis la pestanya.</li>
+  </ul>
+
+  <h2 class="sep" style="margin-top:40px">Explicació detallada</h2>
 
   <h2>Notes i comentaris</h2>
   <p>Ho enganxes a una graella com la d’un full de càlcul, amb les columnes <strong>Nom</strong>, <strong>Nota</strong> i <strong>Comentari</strong>.</p>
@@ -253,7 +287,7 @@
     <li><strong>Enganxa des de qualsevol cel·la.</strong> S’omple cap a la dreta i cap avall. Si comences a la columna Nota, el Nom no es toca.</li>
     <li><strong>Posa només el que vulguis.</strong> Només notes, només comentaris o tot: s’aplica el que hi ha a la graella.</li>
     <li><strong>Per ordre de la taula.</strong> Amb el Nom buit, la fila 1 és el primer alumne de la taula, la 2 el segon, etc. Els noms en gris només són de referència.</li>
-    <li><strong>Amb noms.</strong> Escrius o enganxes els noms (en qualsevol ordre i sense accents) i cada nota va a l’alumne que toca. Un alumne que no es troba no atura la resta.</li>
+    <li><strong>Amb noms.</strong> Escrius o enganxes els noms (en qualsevol ordre, amb o sense accents) i cada nota va a l’alumne que toca. Un alumne que no es troba no atura la resta.</li>
     <li><strong>Noms semblants.</strong> Si un nom no es troba però hi ha un alumne molt semblant, el resum te’l proposa amb una casella: marca o desmarca i prem <strong>Aplicar als alumnes marcats</strong>. Si un alumne té dos noms a Esfer@ i tu en tens només un, també el reconeix (si els cognoms coincideixen).</li>
     <li><strong>Només alguns alumnes.</strong> Pots triar a quins alumnes de la taula s’aplica.</li>
     <li><strong>Avisos.</strong> Abans d’aplicar, t’avisa si un valor no sembla una nota o si has enganxat més línies que alumnes. Al final llista els noms no trobats, les notes que no s’han pogut posar, els camps bloquejats i els comentaris que han fallat.</li>
@@ -370,7 +404,7 @@
   <ol>
     <li>Entra a Esfer@, a la llista de grups de <strong>Qualificacions per grup i matèria</strong>, i fes clic al marcador.</li>
     <li>Enganxa la llista d’alumnes a la graella: <strong>nom, nota i comentari</strong> (es poden copiar tres columnes d’Excel o Sheets i enganxar-les a la cel·la del Nom).</li>
-    <li>El nom pot anar en qualsevol ordre i sense accents; es compara amb 1r cognom, 2n cognom i nom. Si l’alumne té dos noms a Esfer@ i tu en tens només un, també el troba (si els cognoms coincideixen). Una nota o un comentari buit, o un guió (-), vol dir que no es toca.</li>
+    <li>El nom pot anar en qualsevol ordre, amb o sense accents; es compara amb 1r cognom, 2n cognom i nom. Si l’alumne té dos noms a Esfer@ i tu en tens només un, també el troba (si els cognoms coincideixen). Una nota o un comentari buit, o un guió (-), vol dir que no es toca.</li>
     <li>Marca els grups que vols recórrer.</li>
     <li><strong>Opcional:</strong> activa <strong>Només diagnòstic</strong> si vols comprovar abans què farà. No canvia res: per a cada grup et diu quins alumnes ha trobat, què escriuria, què sobreescriuria, quines notes no són vàlides per al camp i quins alumnes del grup no surten a la teva llista. També pots marcar <strong>Sobreescriure-ho tot</strong> per no haver de decidir un a un els valors que ja hi ha.</li>
     <li>Prem <strong>Executar</strong>. L’eina entra a cada grup, escriu les notes i els comentaris, desa i passa al següent. Si un alumne ja té una nota o un comentari diferent, s’atura i et pregunta què fer (vegeu més avall). Si un grup té més d’una matèria, et deixa triar-ne una i se’n recorda. Si el camp d’un grup està bloquejat, l’alumne es detecta però no es modifica res. A les avaluacions finals s’adapta al camp que troba (desplegable o numèric).</li>
@@ -396,20 +430,6 @@
 
     <p><strong>Important:</strong> mentre treballa, no tanquis ni recarreguis la pestanya.</p>
 
-  <h2>Com s’instal·la</h2>
-  <ol>
-    <li>Mostra la barra de marcadors: <strong>Ctrl+Maj+B</strong> (Windows/Linux) o <strong>Cmd+Maj+B</strong> (Mac).</li>
-    <li>Arrossega el botó de dalt cap a la barra.</li>
-    <li>Obre la pàgina d’Esfer@ on el vulguis fer servir i fes clic al marcador. No cal instal·lar res més quan hi hagi novetats: s’actualitza sol.</li>
-  </ol>
-
-  <h2>Si no pots arrossegar-lo</h2>
-  <p>Copia el codi, crea un marcador nou i enganxa’l al camp de l’adreça (URL).</p>
-  <div class="fb">
-    <label for="code">🎓 Assistent Esfer@</label>
-    <textarea id="code" readonly></textarea>
-    <button id="copy" type="button">Copia el codi</button>
-  </div>
 </main>
 <footer>© 2026 Ignasi Martí Palet</footer>
 
