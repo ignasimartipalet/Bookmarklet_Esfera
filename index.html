@@ -180,6 +180,14 @@
   .mock .apl { text-align: center; padding: 11px; font-weight: 600; font-size: 14px; border-radius: 10px; background: #7a4e9e; color: #fff; position: relative; }
   .mock .smrow { display: flex; gap: 6px; margin-top: 8px; }
   .mock .smrow span { flex: 1 1 auto; text-align: center; padding: 7px 6px; border: 1.5px solid #e5e7eb; border-radius: 8px; font-size: 11px; color: #6b7280; }
+  .mock .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mock .chip { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 2px solid #d1d5db; border-radius: 12px; font-weight: 600; font-size: 13px; color: #0f0f1a; }
+  .mock .chip.on { background: #0f0f1a; border-color: #0f0f1a; color: #fff; }
+  .mock .chip.dis { background: #f9fafb; border-color: #e5e7eb; color: #c0c4cc; }
+  .mock .chip small { display: block; font-weight: 400; font-size: 10px; opacity: .75; }
+  .mock .chip span.t { flex: 1; }
+  .mock .sec { margin: 12px 0 6px; font-size: 11px; font-weight: 600; color: #9ca3af; letter-spacing: .04em; }
+  .mock .go { margin-top: 10px; text-align: center; padding: 12px; font-weight: 600; font-size: 14px; border-radius: 12px; background: #0f0f1a; color: #fff; }
   .mock .tb { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 12px; background: #0f0f1a; color: #fff; font-weight: 600; font-size: 13px; margin-bottom: 8px; }
   .mock .tb.o { background: #fff; color: #0f0f1a; border: 2px solid #0f0f1a; padding: 9px 16px; }
   .mock .tb.l { background: #fff; color: #6b7280; border: 1.5px solid #e5e7eb; font-weight: 500; justify-content: center; padding: 8px; }
@@ -207,9 +215,9 @@
 
   <h2>Què pot fer</h2>
   <ul class="feat">
-    <li><strong>📝 Notes i comentaris</strong>ESO i Batxillerat (parcial i final; a batxillerat les notes són numèriques). Omple les notes i els comentaris enganxant-los des d’Excel o Sheets. <em>On:</em> a les pantalles de qualificacions <strong>per grup i matèria</strong> (una fila per alumne).</li>
-    <li><strong>🎓 Tutoria</strong>Comentaris, Treball de Síntesi i consell orientador de tots els alumnes, i l’acta de tutoria amb el resum de suspesos. <em>On:</em> a la pantalla de <strong>grup i alumne</strong>, començant pel primer alumne. També inclou els <strong>comentaris de tutor i el consell orientador de l’avaluació final</strong>, a les pantalles de comentaris generals i de consell orientador del grup.</li>
-    <li><strong>🗂️ Optatives per grups</strong>Omple de cop notes i comentaris d’una matèria en diversos grups. <em>On:</em> a la <strong>llista de grups</strong> de Qualificacions per grup i matèria, o amb el botó «Optatives per grups» de les pantalles de notes.</li>
+    <li><strong>📝 Notes i comentaris</strong>ESO i Batxillerat (parcial i final; a batxillerat les notes són numèriques). Omple les notes i els comentaris enganxant-los des d’Excel o Sheets, per ordre de la taula o amb els noms dels alumnes. <em>On:</em> a les pantalles de qualificacions <strong>per grup i matèria</strong> (una fila per alumne).</li>
+    <li><strong>🎓 Tutoria</strong>Comentaris, Treball de Síntesi i consell orientador de tots els alumnes (es poden combinar en una sola passada), i l’acta de tutoria amb el resum de suspesos. <em>On:</em> a la pantalla de <strong>grup i alumne</strong>, començant pel primer alumne. També inclou els <strong>comentaris de tutor i el consell orientador de l’avaluació final</strong>, a les pantalles de comentaris generals i de consell orientador del grup.</li>
+    <li><strong>🗂️ Optatives per grups</strong>Omple de cop notes i comentaris d’una matèria en diversos grups, a ESO i a batxillerat. <em>On:</em> a la <strong>llista de grups</strong> de Qualificacions per grup i matèria, o amb el botó «Optatives per grups» de les pantalles de notes.</li>
   </ul>
 
   <h2>Notes i comentaris</h2>
@@ -246,36 +254,51 @@
     <li><strong>Posa només el que vulguis.</strong> Només notes, només comentaris o tot: s’aplica el que hi ha a la graella.</li>
     <li><strong>Per ordre de la taula.</strong> Amb el Nom buit, la fila 1 és el primer alumne de la taula, la 2 el segon, etc. Els noms en gris només són de referència.</li>
     <li><strong>Amb noms.</strong> Escrius o enganxes els noms (en qualsevol ordre i sense accents) i cada nota va a l’alumne que toca. Un alumne que no es troba no atura la resta.</li>
+    <li><strong>Noms semblants.</strong> Si un nom no es troba però hi ha un alumne molt semblant, el resum te’l proposa amb una casella: marca o desmarca i prem <strong>Aplicar als alumnes marcats</strong>. Si un alumne té dos noms a Esfer@ i tu en tens només un, també el reconeix (si els cognoms coincideixen).</li>
+    <li><strong>Només alguns alumnes.</strong> Pots triar a quins alumnes de la taula s’aplica.</li>
+    <li><strong>Avisos.</strong> Abans d’aplicar, t’avisa si un valor no sembla una nota o si has enganxat més línies que alumnes. Al final llista els noms no trobats, les notes que no s’han pogut posar, els camps bloquejats i els comentaris que han fallat.</li>
+    <li><strong>Aturar.</strong> Si els comentaris es posen un a un (procés lent), apareix un botó <strong>Aturar</strong> a dalt a la dreta: s’atura en acabar l’alumne actual i el resum diu quins no s’han fet. Els comentaris, quan es pot, s’escriuen tots de cop.</li>
     <li><strong>Esborrar tot</strong> buida la graella. Si la taula ja té notes o comentaris, et pregunta si vols reescriure’ls o no sobreescriure els existents.</li>
   </ul>
-  <p><strong>Notes.</strong> A l’ESO accepta AE, AN, AS i NA, o el text complet. A batxillerat accepta números (7 o 8,5).</p>
+  <p><strong>Notes.</strong> A l’ESO accepta AE, AN, AS i NA, o el text complet (p. ex. «Assoliment notable»). A batxillerat accepta números (7 o 8,5). Si un alumne ja té una nota o un comentari diferent, es mostra el que hi ha i tries si el vols sobreescriure. Les cel·les copiades d’Excel o Sheets amb salts de línia o cometes es llegeixen com un sol text.</p>
 
   <h2>Tutoria</h2>
-  <p>Entra a la pantalla d’un alumne, <strong>el primer del grup</strong>, i fes clic al marcador. L’eina va passant d’un alumne al següent, i a cada pantalla escriu el que toca. Això vol dir que la graella és d’<strong>una fila per alumne</strong> i que els noms no es poden comprovar d’avantmà: no hi ha cap llista a la pantalla.</p>
+  <p>Entra a la pantalla d’un alumne, <strong>el primer del grup</strong>, i fes clic al marcador. Al menú marques què vols fer (<strong>es poden combinar</strong>) i prems <strong>Continuar</strong>. L’eina va passant d’un alumne al següent, i a cada pantalla escriu el que toca. Això vol dir que la graella és d’<strong>una fila per alumne</strong> i que els noms no es poden comprovar d’avantmà: no hi ha cap llista a la pantalla.</p>
   <ul>
     <li><strong>Per ordre dels alumnes.</strong> La fila 1 és el primer alumne, la 2 el segon, etc. Per això cal començar pel primer.</li>
     <li><strong>Amb noms.</strong> A cada pantalla l’eina llegeix el nom de l’alumne i busca la seva fila a la llista, que pot estar en qualsevol ordre. Abans de començar et mostra qui ha identificat. Si no pot identificar un alumne, no hi escriu res, i al final et diu quins noms no s’han aplicat.</li>
   </ul>
-  <p>Els comentaris de tutor i el consell orientador de l’avaluació final tenen les seves pròpies pantalles i funcionen igual.</p>
+  <ul>
+    <li><strong>Sobreescriure el que ja hi ha.</strong> Si no ho marques, es respecta el que ja hi ha escrit i al final s’indica.</li>
+    <li><strong>Esborrar comentaris generals.</strong> Buida el comentari de l’alumne actual i dels següents.</li>
+    <li><strong>Aturar.</strong> Mentre treballa, el botó <strong>Aturar</strong> (a dalt a la dreta) atura el procés en acabar l’alumne actual.</li>
+    <li><strong>Acta de tutoria.</strong> Recorre tots els alumnes i genera un resum de suspesos per matèria, per nombre de suspesos i per alumne, amb botons per copiar la taula i girar-la. A batxillerat, un suspens és una nota inferior a 5.</li>
+  </ul>
+  <p>Els comentaris de tutor i el consell orientador de l’avaluació final tenen les seves pròpies pantalles i funcionen igual: <strong>Per ordre de la taula</strong> o <strong>Amb noms</strong> (verd: el nom coincideix amb un alumne; vermell: no es troba o ja té una altra fila; només s’apliquen els verds).</p>
 
   <figure class="mock-wrap" aria-label="Il·lustració del menú de l’Eina de Tutoria">
     <div class="mock narrow" aria-hidden="true">
       <div class="hd">
         <div class="ic">🎓</div>
         <h4>Eina de Tutoria</h4>
-        <p class="sub">Selecciona l’acció que vols executar</p>
+        <p class="sub">Marca què vols fer (es poden combinar)</p>
       </div>
-      <div class="tb">💬 Comentaris de tutor</div>
-      <div class="tb">📝 Treball de Síntesi</div>
-      <div class="tb">📋 Acta de tutoria</div>
-      <div class="tb o">⚡ Comentaris + Treball de Síntesi</div>
-      <div class="tb o">⚡ Comentaris + Acta a la vegada</div>
-      <div class="tb o">🧭 Consell orientador</div>
-      <div class="tb l">ℹ️ Com funciona</div>
-      <div class="tb l">Cancel·lar</div>
+      <div class="chips">
+        <div class="chip on"><span>💬</span><span class="t">Comentaris de tutor</span><span>✓</span></div>
+        <div class="chip on"><span>📝</span><span class="t">Treball de Síntesi</span><span>✓</span></div>
+        <div class="chip"><span>📋</span><span class="t">Acta de tutoria</span></div>
+        <div class="chip dis"><span>🧭</span><span class="t">Consell orientador<small>No disponible</small></span></div>
+      </div>
+      <div class="sec">SI JA HI HA ALGUNA COSA ESCRITA</div>
+      <div class="chips" style="grid-template-columns:1fr">
+        <div class="chip"><span>✏️</span><span class="t">Sobreescriure el que ja hi ha<small>Si no es marca, es respecta i s’indica al final</small></span></div>
+        <div class="chip"><span>🗑️</span><span class="t">Esborrar comentaris generals<small>Buida el comentari de l’alumne actual i dels següents</small></span></div>
+      </div>
+      <div class="go">Continuar →</div>
+      <div class="smrow"><span>ℹ️ Com funciona</span><span>Cancel·lar</span></div>
       <p class="cr">© 2026 Ignasi Martí Palet</p>
     </div>
-    <figcaption class="mock-cap">El menú de la Tutoria. L’acta no necessita enganxar res: prem el botó i espera que acabi.</figcaption>
+    <figcaption class="mock-cap">El menú de la Tutoria. Marca una o diverses accions. «Treball de Síntesi» només està disponible si aquesta matèria apareix a la pantalla, i «Consell orientador» si hi apareix el panell <em>Resum d’avaluació</em>. L’acta no necessita enganxar res: espera que acabi.</figcaption>
   </figure>
 
   <figure class="mock-wrap" aria-label="Il·lustració del diàleg Comentaris més Treball de Síntesi">
@@ -301,7 +324,6 @@
   </figure>
 
   <h2>Optatives per grups</h2>
-  <div class="notice"><strong>A batxillerat encara està en prova.</strong> A l’ESO funciona normalment. Si veus res estrany a batxillerat, fes servir primer el <strong>mode prova</strong>.</div>
   <p>Omple de cop notes i comentaris d’una matèria en diversos grups (per exemple, les optatives), a partir d’una llista que enganxes.</p>
 
   <figure class="mock-wrap" aria-label="Il·lustració de la finestra de les optatives per grups">
@@ -334,7 +356,8 @@
         <span class="mk">4</span>
       </div>
       <div class="blk">
-        <div class="dry"><span class="cb on"></span><span><b>Mode prova</b> · no modifica res, només comprova</span></div>
+        <div class="dry"><span class="cb"></span><span><b>🩺 Només diagnòstic</b> · no modifica res, et diu què passaria a cada grup</span></div>
+        <div class="dry" style="margin-top:8px"><span class="cb"></span><span><b>Sobreescriure-ho tot</b> · notes i comentaris existents, sense preguntar</span></div>
         <span class="mk" style="top:50%;margin-top:-11px">5</span>
       </div>
       <div class="btns"><div class="b1">Cancel·lar</div><div class="b2">Executar →<span class="mk" style="background:#fff;color:#0f0f1a;top:50%;margin-top:-11px">6</span></div></div>
@@ -347,14 +370,15 @@
   <ol>
     <li>Entra a Esfer@, a la llista de grups de <strong>Qualificacions per grup i matèria</strong>, i fes clic al marcador.</li>
     <li>Enganxa la llista d’alumnes a la graella: <strong>nom, nota i comentari</strong> (es poden copiar tres columnes d’Excel o Sheets i enganxar-les a la cel·la del Nom).</li>
-    <li>El nom pot anar en qualsevol ordre i sense accents; es compara amb 1r cognom, 2n cognom i nom. Una nota o un comentari buit, o un guió (-), vol dir que no es toca.</li>
+    <li>El nom pot anar en qualsevol ordre i sense accents; es compara amb 1r cognom, 2n cognom i nom. Si l’alumne té dos noms a Esfer@ i tu en tens només un, també el troba (si els cognoms coincideixen). Una nota o un comentari buit, o un guió (-), vol dir que no es toca.</li>
     <li>Marca els grups que vols recórrer.</li>
-    <li><strong>Opcional:</strong> si vols comprovar abans què farà, executa-ho amb el <strong>mode prova</strong> activat. Només mira quins alumnes troba a cada grup, sense canviar res.</li>
-    <li>Desmarca el <strong>mode prova</strong> (ve activat per defecte; si el deixes marcat no es canvia res) i prem <strong>Executar</strong>. L’eina entra a cada grup, escriu les notes i els comentaris, desa i passa al següent. Si algun alumne ja té un comentari diferent, s’atura i et pregunta què fer (vegeu més avall). Si un grup té més d’una matèria, et deixa triar-ne una i se’n recorda.</li>
-    <li>Al final surt un resum per grup amb els alumnes no trobats, les notes que no s’han pogut assignar i els comentaris que ja existien i no s’han sobreescrit.</li>
+    <li><strong>Opcional:</strong> activa <strong>Només diagnòstic</strong> si vols comprovar abans què farà. No canvia res: per a cada grup et diu quins alumnes ha trobat, què escriuria, què sobreescriuria, quines notes no són vàlides per al camp i quins alumnes del grup no surten a la teva llista. També pots marcar <strong>Sobreescriure-ho tot</strong> per no haver de decidir un a un els valors que ja hi ha.</li>
+    <li>Prem <strong>Executar</strong>. L’eina entra a cada grup, escriu les notes i els comentaris, desa i passa al següent. Si un alumne ja té una nota o un comentari diferent, s’atura i et pregunta què fer (vegeu més avall). Si un grup té més d’una matèria, et deixa triar-ne una i se’n recorda. Si el camp d’un grup està bloquejat, l’alumne es detecta però no es modifica res. A les avaluacions finals s’adapta al camp que troba (desplegable o numèric).</li>
+    <li>Mentre treballa, el botó <strong>Aturar</strong> (a dalt a la dreta) atura el procés en acabar el grup actual.</li>
+    <li>Al final surt un resum per grup amb els alumnes no trobats, les notes que no s’han pogut assignar i els valors que ja existien i no s’han sobreescrit. Si un nom no es troba però hi ha un alumne molt semblant, el resum el proposa amb una casella: marca o desmarca i prem <strong>Aplicar als alumnes marcats</strong>.</li>
   </ol>
-  <h3>Si ja hi ha comentaris posats</h3>
-  <p>Quan en un grup hi ha alumnes que ja tenen un comentari diferent del nou, l’eina s’atura i te’ls mostra. Cada comentari existent surt en una caixa <strong>blava</strong>, i el clic va alternant entre <strong>verd</strong> (se sobreescriu) i <strong>vermell</strong> (es deixa com està). També pots fer servir «Sobreescriure tots» o «No sobreescriure cap». Les caixes que deixis blaves no es toquen.</p>
+  <h3>Si ja hi ha notes o comentaris posats</h3>
+  <p>Quan en un grup hi ha alumnes que ja tenen una nota o un comentari diferent del nou, l’eina s’atura i te’ls mostra. Cada comentari existent surt en una caixa <strong>blava</strong>, i el clic va alternant entre <strong>verd</strong> (se sobreescriu) i <strong>vermell</strong> (es deixa com està). També pots fer servir «Sobreescriure tots» o «No sobreescriure cap», i marcar «No tornar a preguntar» per aplicar la mateixa decisió a la resta de grups. Les caixes que deixis blaves no es toquen.</p>
 
   <figure class="mock-wrap" aria-label="Il·lustració del diàleg de comentaris ja existents">
     <div class="mock narrow" aria-hidden="true">
@@ -370,8 +394,7 @@
     <figcaption class="mock-cap">El diàleg es mostra un cop per grup. Verd: se sobreescriu. Vermell: es respecta el que hi havia. Blau: encara sense decidir, que també es respecta.</figcaption>
   </figure>
 
-  <p><strong>Nota.</strong> Si un camp està bloquejat, ho indica i no el modifica.</p>
-  <p><strong>Important:</strong> mentre treballa, no tanquis ni recarreguis la pestanya.</p>
+    <p><strong>Important:</strong> mentre treballa, no tanquis ni recarreguis la pestanya.</p>
 
   <h2>Com s’instal·la</h2>
   <ol>
@@ -395,19 +418,6 @@
     var link = document.getElementById('bm');
     var box = document.getElementById('code');
     var btn = document.getElementById('copy');
-    // Versió beta automàtica: si aquesta pàgina no s'serveix des de GitHub Pages oficial
-    // (p. ex. Vercel), el marcador carrega esfera.js d'aquest mateix lloc.
-    var OFICIAL = 'https://ignasimartipalet.github.io/Bookmarklet_Esfera/';
-    var h = location.hostname;
-    if (/^https?:$/.test(location.protocol) && h !== 'ignasimartipalet.github.io' && h !== 'localhost' && h !== '127.0.0.1') {
-      var base = location.origin + location.pathname.replace(/[^\/]*$/, '');
-      link.setAttribute('href', link.getAttribute('href').replace(OFICIAL, base));
-      link.textContent = '🧪 Assistent Esfer@ (beta)';
-      var b = document.createElement('div');
-      b.style.cssText = 'background:#fef3c7;color:#92400e;text-align:center;padding:8px 12px;font:600 13px system-ui,sans-serif;';
-      b.textContent = '🧪 Versió beta — aquest marcador carrega el codi de prova, no l\u2019oficial.';
-      document.body.insertBefore(b, document.body.firstChild);
-    }
     box.value = link.getAttribute('href');
 
     link.addEventListener('click', function (e) {
