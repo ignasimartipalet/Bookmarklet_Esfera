@@ -36,6 +36,16 @@ var _st=(...a)=>setTimeout(...a);
       if(s[i]==='\t'){i++;continue;}
       out.push(row);row=[];i++;
     }
+    // Si la còpia té diverses columnes, una línia sense cap tabulador no és un alumne nou sinó la continuació del comentari anterior
+    // (salts de línia dins d'una cel·la que el full de càlcul no ha posat entre cometes). Només compten els salts de fila reals.
+    if(out.some(r=>r.length>1)){
+      const m=[];
+      out.forEach(r=>{
+        if(r.length===1&&m.length){const p=m[m.length-1];p[p.length-1]=(p[p.length-1]+' '+r[0]).replace(/ {2,}/g,' ').trim();}
+        else m.push(r);
+      });
+      return m.map(r=>r.join('\t')).join('\n');
+    }
     return out.map(r=>r.join('\t')).join('\n');
   }
 
