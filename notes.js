@@ -59,6 +59,11 @@ var _st=(...a)=>setTimeout(...a);
       const q=r.querySelector('input[name="qualitativa"]');
       if(q&&!q.disabled)return true;
       return !!r.querySelector('a.glyphicon-new-window');
+    }).filter((r,i,a)=>{
+      // evita llistes duplicades: files niuades dins d'una altra fila candidata i alumnes repetits (mateix nom)
+      if(a.some(o=>o!==r&&o.contains(r)||o!==r&&r.contains(o)&&false))return false;
+      const td=r.querySelector('td:nth-child(2)');const nom=td?td.textContent.replace(/\s+/g,' ').trim():'';
+      return !nom||a.findIndex(o=>{const t=o.querySelector('td:nth-child(2)');return t&&t.textContent.replace(/\s+/g,' ').trim()===nom;})===i;
     });
   }
   function gN(row){const td=row.querySelector('td:nth-child(2)');return td?td.textContent.trim():'';}
