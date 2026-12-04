@@ -70,10 +70,13 @@ var _st=(...a)=>setTimeout(...a);
       if(q&&!q.disabled)return true;
       return !!r.querySelector('a.glyphicon-new-window');
     }).filter((r,i,a)=>{
-      // evita llistes duplicades: files niuades dins d'una altra fila candidata i alumnes repetits (mateix nom)
-      if(a.some(o=>o!==r&&o.contains(r)||o!==r&&r.contains(o)&&false))return false;
+      // evita llistes duplicades: files niuades dins d'una altra fila candidata, i còpies d'un alumne en una ALTRA taula.
+      // Dins una mateixa taula mai s'elimina cap fila (dos alumnes poden tenir el mateix nom).
+      if(a.some(o=>o!==r&&o.contains(r)))return false;
       const td=r.querySelector('td:nth-child(2)');const nom=td?td.textContent.replace(/\s+/g,' ').trim():'';
-      return !nom||a.findIndex(o=>{const t=o.querySelector('td:nth-child(2)');return t&&t.textContent.replace(/\s+/g,' ').trim()===nom;})===i;
+      if(!nom)return true;
+      const tb=r.closest('tbody');
+      return a.findIndex(o=>{const t=o.querySelector('td:nth-child(2)');return t&&o.closest('tbody')!==tb&&t.textContent.replace(/\s+/g,' ').trim()===nom;})<0||a.findIndex(o=>o.closest('tbody')!==tb&&(o.querySelector('td:nth-child(2)')||{textContent:''}).textContent.replace(/\s+/g,' ').trim()===nom)>i;
     });
   }
   function gN(row){const td=row.querySelector('td:nth-child(2)');return td?td.textContent.trim():'';}
