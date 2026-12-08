@@ -109,7 +109,64 @@ var _st=(...a)=>setTimeout(...a);
   function cO(html,tancarFn){let ov=_c('div');ov.setAttribute('data-esfera','1');ov.style.cssText='position:fixed;inset:0;background:rgba(10,10,20,0.5);backdrop-filter:blur(6px);z-index:999999;display:flex;align-items:center;justify-content:center';let box=_c('div');box.style.cssText=F+'background:#fff;border-radius:20px;padding:36px;min-width:360px;max-width:min(92vw,520px);box-shadow:0 32px 80px rgba(0,0,0,0.18),0 2px 8px rgba(0,0,0,0.06);animation:tutorFadeIn 0.22s ease';box.innerHTML=html;ov.ap(box);_ba(ov);if(tancarFn)ov.addEventListener('click',e=>{if(e.target===ov)tancarFn(ov);});return ov;}
   function cP(text){let d=_c('div');d.style.cssText=F+'position:fixed;top:20px;right:20px;padding:12px 20px;background:#0f0f1a;color:#fff;font-size:13px;font-weight:500;border-radius:100px;z-index:999998;box-shadow:0 8px 28px rgba(0,0,0,0.22);display:flex;align-items:center;gap:10px';d.innerHTML='<span style="width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;animation:tutorPulse 1.2s infinite"></span><span id="tutorProgressText">'+text+'</span>';aturat=false;let bS=_c('button');bS.textContent='⏹ Aturar';bS.style.cssText='border:none;border-radius:100px;padding:5px 12px;background:#dc2626;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit';bS.onclick=()=>{aturat=true;bS.disabled=true;bS.textContent='Aturant…';};d.ap(bS);d.setAttribute('data-esfera','1');_ba(d);return d;}
   function sP(prog,t){let el=prog.querySelector('#tutorProgressText');if(el)el.textContent=t;}
-  function cT(id,btn){let taula=_id(id);if(!taula)return;let files=taula.querySelectorAll('tr');let text='';files.forEach(tr=>{let cel=tr.querySelectorAll('th,td');let fila=Array.from(cel).map(c=>{let tmp=_c('div');tmp.innerHTML=c.innerHTML.replace(/<br\s*\/?>/gi,'\n');let t=tmp.textContent.trim();return t.indexOf('\n')>-1?'"'+t.replace(/"/g,'""')+'"':t;}).join('\t');text+=fila+'\n';});navigator.clipboard.writeText(text).then(()=>{btn.textContent='✓ Copiat!';btn.style.background='#16a34a';_st(()=>{btn.textContent='📋 Copiar taula';btn.style.background='#0f0f1a';},2000);});}
+  // Còpia de taula: text pla (tabuladors) + HTML amb l'estil (colors, negretes, vores) perquè es conservi en enganxar a Docs, Word o Sheets
+  function colorOpac(c){return c&&c!=='transparent'&&!/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/.test(c);}
+  function htmlCel(node){
+    let h='';
+    node.childNodes.forEach(n=>{
+      if(n.nodeType===3){h+=escN(n.nodeValue);}
+      else if(n.nodeType===1){
+        if(n.tagName==='BR'){h+='<br>';return;}
+        const cs=getComputedStyle(n);let st='color:'+cs.color+';';
+        if(parseInt(cs.fontWeight,10)>=600)st+='font-weight:bold;';
+        if(colorOpac(cs.backgroundColor))st+='background-color:'+cs.backgroundColor+';';
+        h+='<span style="'+st+'">'+htmlCel(n)+'</span>';
+      }
+    });
+    return h;
+  }
+  function htmlTaula(taula){
+    let h='<table style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif" border="1" cellspacing="0" cellpadding="6"><tbody>';
+    taula.querySelectorAll('tr').forEach(tr=>{
+      const rs=getComputedStyle(tr);
+      h+='<tr>';
+      tr.querySelectorAll('th,td').forEach(c=>{
+        const cs=getComputedStyle(c);
+        let bg=colorOpac(cs.backgroundColor)?cs.backgroundColor:(colorOpac(rs.backgroundColor)?rs.backgroundColor:'');
+        if(!bg&&c.tagName==='TH')bg='rgb(249,250,251)';
+        const bold=parseInt(cs.fontWeight,10)>=600||c.tagName==='TH';
+        const pt=Math.round(parseFloat(cs.fontSize)*0.75*10)/10||10;
+        const al=cs.textAlign==='center'?'center':(cs.textAlign==='right'||cs.textAlign==='end'?'right':'left');
+        const st='border:1px solid #d1d5db;padding:6px 10px;vertical-align:top;text-align:'+al+';color:'+cs.color+';font-size:'+pt+'pt;'+(bold?'font-weight:bold;':'')+(bg?'background-color:'+bg+';':'');
+        h+='<'+c.tagName.toLowerCase()+' style="'+st+'" align="'+al+'"'+(bg?' bgcolor="'+bg+'"':'')+'>'+htmlCel(c)+'</'+c.tagName.toLowerCase()+'>';
+      });
+      h+='</tr>';
+    });
+    return h+'</tbody></table>';
+  }
+  function cT(id,btn){
+    const taula=_id(id);if(!taula)return;
+    let text='';
+    taula.querySelectorAll('tr').forEach(tr=>{
+      const fila=Array.from(tr.querySelectorAll('th,td')).map(c=>{let tmp=_c('div');tmp.innerHTML=c.innerHTML.replace(/<br\s*\/?>/gi,'\n');let t=tmp.textContent.trim();return t.indexOf('\n')>-1?'"'+t.replace(/"/g,'""')+'"':t;}).join('\t');
+      text+=fila+'\n';
+    });
+    const html=htmlTaula(taula);
+    const ok=()=>{btn.textContent='✓ Copiat!';btn.style.background='#16a34a';_st(()=>{btn.textContent='📋 Copiar taula';btn.style.background='#0f0f1a';},2000);};
+    // alternativa: selecciona una còpia de la taula i fa servir la còpia del navegador (també porta l'HTML)
+    const alt=()=>{
+      const d=_c('div');d.setAttribute('contenteditable','true');d.style.cssText='position:fixed;left:-9999px;top:0;opacity:0;';d.innerHTML=html;document.body.appendChild(d);
+      const r=document.createRange();r.selectNodeContents(d);const sl=getSelection();sl.removeAllRanges();sl.addRange(r);
+      let good=false;try{good=document.execCommand('copy');}catch(e){}
+      sl.removeAllRanges();d.remove();
+      if(good)ok();else navigator.clipboard.writeText(text).then(ok);
+    };
+    try{
+      if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+        navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]).then(ok,alt);
+      }else alt();
+    }catch(e){alt();}
+  }
   const escN=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   const nomA=a=>a.nom||('Alumne '+a.num);
   const thS=(t,left)=>'<th style="'+F+'padding:10px 14px;text-align:'+(left?'left':'center')+';font-size:12px;font-weight:600;color:#6b7280">'+t+'</th>';
