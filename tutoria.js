@@ -109,19 +109,37 @@ var _st=(...a)=>setTimeout(...a);
   function cO(html,tancarFn){let ov=_c('div');ov.setAttribute('data-esfera','1');ov.style.cssText='position:fixed;inset:0;background:rgba(10,10,20,0.5);backdrop-filter:blur(6px);z-index:999999;display:flex;align-items:center;justify-content:center';let box=_c('div');box.style.cssText=F+'background:#fff;border-radius:20px;padding:36px;min-width:360px;max-width:min(92vw,520px);box-shadow:0 32px 80px rgba(0,0,0,0.18),0 2px 8px rgba(0,0,0,0.06);animation:tutorFadeIn 0.22s ease';box.innerHTML=html;ov.ap(box);_ba(ov);if(tancarFn)ov.addEventListener('click',e=>{if(e.target===ov)tancarFn(ov);});return ov;}
   function cP(text){let d=_c('div');d.style.cssText=F+'position:fixed;top:20px;right:20px;padding:12px 20px;background:#0f0f1a;color:#fff;font-size:13px;font-weight:500;border-radius:100px;z-index:999998;box-shadow:0 8px 28px rgba(0,0,0,0.22);display:flex;align-items:center;gap:10px';d.innerHTML='<span style="width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;animation:tutorPulse 1.2s infinite"></span><span id="tutorProgressText">'+text+'</span>';aturat=false;let bS=_c('button');bS.textContent='⏹ Aturar';bS.style.cssText='border:none;border-radius:100px;padding:5px 12px;background:#dc2626;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit';bS.onclick=()=>{aturat=true;bS.disabled=true;bS.textContent='Aturant…';};d.ap(bS);d.setAttribute('data-esfera','1');_ba(d);return d;}
   function sP(prog,t){let el=prog.querySelector('#tutorProgressText');if(el)el.textContent=t;}
-  function cT(id,btn){let taula=_id(id);if(!taula)return;let files=taula.querySelectorAll('tr');let text='';files.forEach(tr=>{let cel=tr.querySelectorAll('th,td');let fila=Array.from(cel).map(c=>c.textContent.trim()).join('\t');text+=fila+'\n';});navigator.clipboard.writeText(text).then(()=>{btn.textContent='✓ Copiat!';btn.style.background='#16a34a';_st(()=>{btn.textContent='📋 Copiar taula';btn.style.background='#0f0f1a';},2000);});}
+  function cT(id,btn){let taula=_id(id);if(!taula)return;let files=taula.querySelectorAll('tr');let text='';files.forEach(tr=>{let cel=tr.querySelectorAll('th,td');let fila=Array.from(cel).map(c=>{let tmp=_c('div');tmp.innerHTML=c.innerHTML.replace(/<br\s*\/?>/gi,'\n');let t=tmp.textContent.trim();return t.indexOf('\n')>-1?'"'+t.replace(/"/g,'""')+'"':t;}).join('\t');text+=fila+'\n';});navigator.clipboard.writeText(text).then(()=>{btn.textContent='✓ Copiat!';btn.style.background='#16a34a';_st(()=>{btn.textContent='📋 Copiar taula';btn.style.background='#0f0f1a';},2000);});}
+  const escN=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const nomA=a=>a.nom||('Alumne '+a.num);
+  const thS=(t,left)=>'<th style="'+F+'padding:10px 14px;text-align:'+(left?'left':'center')+';font-size:12px;font-weight:600;color:#6b7280">'+t+'</th>';
+  const tdS=(t,st)=>'<td style="'+F+'padding:10px 14px;'+st+'">'+t+'</td>';
+  const llNoms=l=>l.length?l.map(a=>escN(nomA(a))).join('<br>'):'<span style="color:#9ca3af">—</span>';
+  function detall1(total,mm,al){
+    let h='<div id="wT1b" style="display:none;border-radius:12px;overflow-x:auto;border:1px solid #f0f0f0;margin-bottom:20px"><table id="tutorTaula1b" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f9fafb">'+thS('MATÈRIA',1)+thS('SUSPESOS')+thS('ALUMNES QUE LA SUSPENEN',1)+'</tr></thead><tbody>';
+    for(let m in mm){const l=(al||[]).filter(a=>a.mats.includes(m));const col=mm[m]===0?'#16a34a':mm[m]/total>0.3?'#dc2626':'#d97706';
+      h+='<tr style="border-top:1px solid #f3f4f6;vertical-align:top">'+tdS(m,'font-size:13px;color:#111')+tdS(mm[m],'text-align:center;font-size:14px;font-weight:700;color:'+col)+tdS(llNoms(l),'font-size:12px;color:#374151;line-height:1.7')+'</tr>';}
+    return h+'</tbody></table></div>';
+  }
+  function detall2(total,sm,al){
+    let h='<div id="wT2b" style="display:none;border-radius:12px;overflow-x:auto;border:1px solid #f0f0f0;margin-bottom:20px"><table id="tutorTaula2b" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f9fafb">'+thS('MAT. SUSPESES')+thS('Nº ALUMNES')+thS('ALUMNES',1)+'</tr></thead><tbody>';
+    for(let i=0;i<=10;i++){const l=(al||[]).filter(a=>a.count===i);const n=Object.values(sm).filter(x=>x===i).length;
+      h+='<tr style="border-top:1px solid #f3f4f6;vertical-align:top">'+tdS(i,'text-align:center;font-size:13px;color:#111')+tdS(n,'text-align:center;font-size:14px;font-weight:700;color:'+(n===0?'#9ca3af':'#0f0f1a'))+tdS(llNoms(l),'font-size:12px;color:#374151;line-height:1.7')+'</tr>';}
+    h+='<tr style="background:#f9fafb;border-top:1px solid #e5e7eb">'+tdS('Total','text-align:center;font-size:13px;font-weight:700;color:#0f0f1a')+tdS(total,'text-align:center;font-size:14px;font-weight:700;color:#0f0f1a')+tdS('','')+'</tr>';
+    return h+'</tbody></table></div>';
+  }
   function mR(total,mm,sm,al){let html='<div style="'+F+'"><div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px"><div><h2 style="'+F+'margin:0 0 4px;font-size:20px;font-weight:700;color:#0f0f1a">Resum de l\'acta</h2><p style="'+F+'margin:0;font-size:13px;color:#9ca3af">'+total+' alumnes processats</p></div><button id="btnTancarRes" style="'+F+'width:34px;height:34px;border-radius:50%;border:none;background:#f3f4f6;color:#6b7280;font-size:20px;cursor:pointer;line-height:1">×</button></div>';
-  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p style="'+F+'font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin:0">Per matèria</p><span style="display:flex;gap:6px"><button id="btnRot1" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer">↔ Girar la taula</button><button id="btnCopy1" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:none;border-radius:8px;background:#0f0f1a;color:#fff;cursor:pointer">📋 Copiar taula</button></span></div>';
-  html+='<div style="border-radius:12px;overflow-x:auto;border:1px solid #f0f0f0;margin-bottom:20px"><table id="tutorTaula1" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f9fafb"><th style="'+F+'padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:#6b7280">MATÈRIA</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">SUSPESOS</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">%</th></tr></thead><tbody>';
+  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p style="'+F+'font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin:0">Per matèria</p><span style="display:flex;gap:6px"><button id="btnTog1" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer">👥 Mostra alumnes</button><button id="btnRot1" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer">↔ Girar la taula</button><button id="btnCopy1" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:none;border-radius:8px;background:#0f0f1a;color:#fff;cursor:pointer">📋 Copiar taula</button></span></div>';
+  html+='<div id="wT1" style="border-radius:12px;overflow-x:auto;border:1px solid #f0f0f0;margin-bottom:20px"><table id="tutorTaula1" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f9fafb"><th style="'+F+'padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:#6b7280">MATÈRIA</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">SUSPESOS</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">%</th></tr></thead><tbody>';
   for(let m in mm){let pct=(mm[m]/total*100).toFixed(1);let col=mm[m]===0?'#16a34a':mm[m]/total>0.3?'#dc2626':'#d97706';html+='<tr style="border-top:1px solid #f3f4f6"><td style="'+F+'padding:10px 14px;font-size:13px;color:#111">'+m+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:14px;font-weight:700;color:'+col+'">'+mm[m]+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;color:#9ca3af">'+pct+'%</td></tr>';}
-  html+='</tbody></table></div>';
-  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p style="'+F+'font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin:0">Per nombre de suspesos</p><span style="display:flex;gap:6px"><button id="btnRot2" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer">↔ Girar la taula</button><button id="btnCopy2" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:none;border-radius:8px;background:#0f0f1a;color:#fff;cursor:pointer">📋 Copiar taula</button></span></div>';
-  html+='<div style="border-radius:12px;overflow-x:auto;border:1px solid #f0f0f0;margin-bottom:20px"><table id="tutorTaula2" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f9fafb"><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">MAT. SUSPESES</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">Nº ALUMNES</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">%</th></tr></thead><tbody>';
+  html+='</tbody></table></div>';html+=detall1(total,mm,al);
+  html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p style="'+F+'font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin:0">Per nombre de suspesos</p><span style="display:flex;gap:6px"><button id="btnTog2" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer">👥 Mostra alumnes</button><button id="btnRot2" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer">↔ Girar la taula</button><button id="btnCopy2" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:none;border-radius:8px;background:#0f0f1a;color:#fff;cursor:pointer">📋 Copiar taula</button></span></div>';
+  html+='<div id="wT2" style="border-radius:12px;overflow-x:auto;border:1px solid #f0f0f0;margin-bottom:20px"><table id="tutorTaula2" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f9fafb"><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">MAT. SUSPESES</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">Nº ALUMNES</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">%</th></tr></thead><tbody>';
   for(let i=0;i<=10;i++){let n=Object.values(sm).filter(x=>x===i).length;let pct=total>0?((n/total)*100).toFixed(1):'0.0';let colorN=n===0?'#9ca3af':'#0f0f1a';html+='<tr style="border-top:1px solid #f3f4f6"><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;color:#111">'+i+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:14px;font-weight:700;color:'+colorN+'">'+n+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;color:#9ca3af">'+pct+'%</td></tr>';}
-  html+='<tr style="background:#f9fafb;border-top:1px solid #e5e7eb"><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#0f0f1a">Total</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:14px;font-weight:700;color:#0f0f1a">'+total+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;color:#9ca3af">100%</td></tr></tbody></table></div>';
+  html+='<tr style="background:#f9fafb;border-top:1px solid #e5e7eb"><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#0f0f1a">Total</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:14px;font-weight:700;color:#0f0f1a">'+total+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;color:#9ca3af">100%</td></tr></tbody></table></div>';html+=detall2(total,sm,al);
   if(al&&al.length){html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><p style="'+F+'font-size:11px;font-weight:700;color:#9ca3af;text-transform:uppercase;letter-spacing:0.08em;margin:0">Per alumne</p><span style="display:flex;gap:6px"><button id="btnRot3" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer">↔ Girar la taula</button><button id="btnCopy3" style="'+F+'padding:6px 12px;font-size:12px;font-weight:600;border:none;border-radius:8px;background:#0f0f1a;color:#fff;cursor:pointer">📋 Copiar taula</button></span></div>';
   html+='<div style="border-radius:12px;overflow-x:auto;border:1px solid #f0f0f0;margin-bottom:20px"><table id="tutorTaula3" style="width:100%;border-collapse:collapse"><thead><tr style="background:#f9fafb"><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">ALUMNE</th><th style="'+F+'padding:10px 14px;text-align:center;font-size:12px;font-weight:600;color:#6b7280">Nº SUSP.</th><th style="'+F+'padding:10px 14px;text-align:left;font-size:12px;font-weight:600;color:#6b7280">MATÈRIES SUSPESES</th></tr></thead><tbody>';
-  al.forEach(a=>{let col=a.count===0?'#16a34a':a.count>3?'#dc2626':'#d97706';html+='<tr style="border-top:1px solid #f3f4f6"><td style="'+F+'padding:10px 14px;text-align:center;font-size:13px;color:#111">'+a.num+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:14px;font-weight:700;color:'+col+'">'+a.count+'</td><td style="'+F+'padding:10px 14px;font-size:12px;color:#374151;line-height:1.7">'+a.mats.join('<br>')+'</td></tr>';});
+  al.forEach(a=>{let col=a.count===0?'#16a34a':a.count>3?'#dc2626':'#d97706';html+='<tr style="border-top:1px solid #f3f4f6"><td style="'+F+'padding:10px 14px;text-align:left;font-size:13px;font-weight:600;color:#111;white-space:nowrap">'+escN(nomA(a))+'</td><td style="'+F+'padding:10px 14px;text-align:center;font-size:14px;font-weight:700;color:'+col+'">'+a.count+'</td><td style="'+F+'padding:10px 14px;font-size:12px;color:#374151;line-height:1.7">'+a.mats.join('<br>')+'</td></tr>';});
   html+='</tbody></table></div>';}
   html+='</div>';
   let ov=cO('<div style="max-height:80vh;overflow-y:auto;padding-right:4px">'+html+'</div>',o=>_rm(o));
@@ -146,18 +164,31 @@ var _st=(...a)=>setTimeout(...a);
     t.innerHTML='';t.ap(tb);
   }
   function ajustaAmplada(){
-    const any=[1,2,3].some(n=>{const t=_id('tutorTaula'+n);return t&&t._girada;});
+    const any=['1','1b','2','2b','3'].some(n=>{const t=_id('tutorTaula'+n);return t&&t._girada;});
     boxR.style.maxWidth=any?'94vw':mw0;boxR.style.width=any?'min(1100px,94vw)':'';
   }
+  // taula visible de cada bloc (la normal o la que mostra els alumnes)
+  const visT=n=>{const w=_id('wT'+n+'b');return _id('tutorTaula'+n+(w&&w.style.display!=='none'?'b':''));};
   [1,2,3].forEach(n=>{
-    const b=_id('btnRot'+n),t=_id('tutorTaula'+n);if(!b||!t)return;
+    const b=_id('btnRot'+n);if(!b)return;
     b.onclick=()=>{
+      const t=visT(n);if(!t)return;
       if(t._girada){t.innerHTML=t._orig;t._girada=false;b.textContent='↔ Girar la taula';}
       else{t._orig=t.innerHTML;giraTaula(t);t._girada=true;b.textContent='↕ Tornar a vertical';}
       ajustaAmplada();
     };
   });
-  _st(()=>{let b=_id('btnTancarRes');if(b)b.onclick=()=>{if(ov.parentNode)_rm(ov);};let c1=_id('btnCopy1');if(c1)c1.onclick=()=>cT('tutorTaula1',c1);let c2=_id('btnCopy2');if(c2)c2.onclick=()=>cT('tutorTaula2',c2);let c3=_id('btnCopy3');if(c3)c3.onclick=()=>cT('tutorTaula3',c3);},100);}
+  [1,2].forEach(n=>{
+    const bt=_id('btnTog'+n),w=_id('wT'+n),wb=_id('wT'+n+'b'),br=_id('btnRot'+n);if(!bt||!w||!wb)return;
+    bt.onclick=()=>{
+      const mostraDetall=wb.style.display==='none';
+      w.style.display=mostraDetall?'none':'';wb.style.display=mostraDetall?'':'none';
+      bt.textContent=mostraDetall?'🔢 Només números':'👥 Mostra alumnes';
+      const t=visT(n);if(br)br.textContent=t&&t._girada?'↕ Tornar a vertical':'↔ Girar la taula';
+      ajustaAmplada();
+    };
+  });
+  _st(()=>{let b=_id('btnTancarRes');if(b)b.onclick=()=>{if(ov.parentNode)_rm(ov);};let c1=_id('btnCopy1');if(c1)c1.onclick=()=>cT(visT(1).id,c1);let c2=_id('btnCopy2');if(c2)c2.onclick=()=>cT(visT(2).id,c2);let c3=_id('btnCopy3');if(c3)c3.onclick=()=>cT(visT(3).id,c3);},100);}
 
   function dC(callback){let html='<div style="'+F+'text-align:center"><div style="width:52px;height:52px;background:#0f0f1a;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px">💬</div><h2 style="'+F+'margin:0 0 6px;font-size:21px;font-weight:700;color:#0f0f1a">Comentaris</h2><p style="'+F+'margin:0 0 20px;font-size:13px;color:#9ca3af">Enganxa els comentaris (un per alumne)</p><textarea id="tutorTA" placeholder="Comentari alumne 1&#10;Comentari alumne 2&#10;Comentari alumne 3&#10;..." style="'+F+'width:100%;height:160px;border:1.5px solid #e5e7eb;border-radius:12px;padding:14px;font-size:13px;color:#0f0f1a;resize:vertical;outline:none;line-height:1.6"></textarea><div style="display:flex;gap:10px;margin-top:16px"><button id="btnCancelCom" style="'+F+'flex:1;padding:13px;font-size:14px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:#9ca3af;cursor:pointer">Cancel·lar</button><button id="btnOkCom" style="'+F+'flex:2;padding:13px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#0f0f1a;color:#fff;cursor:pointer">Continuar →</button></div></div>';
   let ov=cO(html,null);toggleNoms(ov);_st(()=>{let ta=_id('tutorTA');if(ta)ta.focus();let ok=_id('btnOkCom');if(ok)ok.onclick=()=>{let val=ta?netejaExcel(ta.value):'';if(ov.parentNode)_rm(ov);callback(val);};let ca=_id('btnCancelCom');if(ca)ca.onclick=()=>{if(ov.parentNode)_rm(ov);};},100);}
@@ -778,7 +809,7 @@ var _st=(...a)=>setTimeout(...a);
         if(esSuspes(nota)){mm[mat]++;susp++;matsSusp.push(mat);}
       }
     });
-    sm[total]=susp;al.push({num:total+1,count:susp,mats:matsSusp});total++;sP(prog,"Alumnes: "+total);}
+    sm[total]=susp;al.push({num:total+1,count:susp,mats:matsSusp,nom:nomEscope()});total++;sP(prog,"Alumnes: "+total);}
 
   function sg(){let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(next&&!next.hasAttribute("disabled")){angular.element(next).triggerHandler('click');return true;}return false;}
 
@@ -817,7 +848,7 @@ var _st=(...a)=>setTimeout(...a);
         if(esSuspes(nota)){mm[mat]++;susp++;matsSusp.push(mat);}
       }
     });
-    sm[total]=susp;al.push({num:total+1,count:susp,mats:matsSusp});total++;}
+    sm[total]=susp;al.push({num:total+1,count:susp,mats:matsSusp,nom:nomEscope()});total++;}
 
   function eE(cb){
     let lC=0,sT=0,w=0;
@@ -908,5 +939,109 @@ var _st=(...a)=>setTimeout(...a);
     if(bx)bx.onclick=tM;
     paint();
   }
-  _st(bindTutoriaButtons,100);
+
+  // ── PÀGINA DE LLISTA DE GRUPS (sense cap grup obert): acta de diversos grups sumats ──
+  const gTaulaG=()=>Array.from(document.querySelectorAll('table')).find(t=>{const h=t.querySelector('thead');return h&&/codi del grup/i.test(h.innerText);});
+  const gRowsG=()=>{const t=gTaulaG();return t?Array.from(t.querySelectorAll('tbody tr')).filter(r=>r.querySelector('a.glyphicon-new-window')):[];};
+  const enGrups=()=>gRowsG().length>0&&!enLlista()&&!_q("select[data-ng-model='contingut.qualitativa']");
+  const escG=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function tornaGrups(cb){
+    let n=0;
+    const iv=setInterval(()=>{
+      if(aturat){clearInterval(iv);cb(false);return;}
+      if(gRowsG().length){clearInterval(iv);_st(()=>cb(true),500);return;}
+      if(n===0||n===25||n===50)history.back();
+      if(n===75)location.hash='#/';
+      if(++n>150){clearInterval(iv);cb(false);}
+    },200);
+  }
+  function oGrups(){
+    const rows=gRowsG();
+    const grups=rows.map(r=>({code:r.querySelector('td:nth-child(3)').innerText.trim(),name:(r.querySelector('td:nth-child(4)')||{innerText:''}).innerText.trim(),ens:(r.querySelector('td:nth-child(5)')||{innerText:''}).innerText.trim()}));
+    const sel=new Set();
+    const chip=g=>'<div class="gChip" data-code="'+escG(g.code)+'" style="'+F+'padding:10px 14px;font-size:13px;font-weight:600;border-radius:12px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;transition:all .12s;'+chipOff+'"><span style="flex:1"><span style="display:block">'+escG(g.code)+(g.name?' · '+escG(g.name):'')+'</span>'+(g.ens?'<span style="display:block;font-size:11px;font-weight:400;opacity:.7">'+escG(g.ens)+'</span>':'')+'</span><span class="gCk" style="font-size:15px"></span></div>';
+    const html='<div style="'+F+'text-align:center"><div style="width:52px;height:52px;background:#0f0f1a;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px">🎓</div><h2 style="'+F+'margin:0 0 4px;font-size:21px;font-weight:700;color:#0f0f1a">Acta de tutoria per grups</h2><p style="'+F+'margin:0 0 14px;font-size:13px;color:#9ca3af">Marca els grups que vols sumar a l\'acta</p>'
+     +'<div style="display:flex;gap:8px;margin-bottom:8px"><button id="gTots" style="'+F+'flex:1;padding:8px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;color:#374151;cursor:pointer">Tots</button><button id="gCap" style="'+F+'flex:1;padding:8px;font-size:12px;font-weight:600;border:1.5px solid #e5e7eb;border-radius:10px;background:#fff;color:#374151;cursor:pointer">Cap</button></div>'
+     +'<div style="display:grid;gap:8px;max-height:300px;overflow-y:auto;text-align:left;padding:2px">'+grups.map(chip).join('')+'</div>'
+     +'<p id="gHint" style="'+F+'font-size:12px;color:#9ca3af;margin:12px 0 0;min-height:16px"></p>'
+     +'<button id="gGo" style="'+F+'width:100%;margin-top:8px;padding:14px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#0f0f1a;color:#fff;cursor:pointer">Fer l\'acta →</button>'
+     +'<button id="gX" style="'+F+'width:100%;margin-top:8px;padding:10px;font-size:13px;font-weight:500;border:1.5px solid #e5e7eb;border-radius:12px;background:transparent;color:#9ca3af;cursor:pointer">Cancel·lar</button>'
+     +'<p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:14px;margin-bottom:0">© 2026 Ignasi Martí Palet</p></div>';
+    const ov=cO(html,null);
+    _st(()=>{
+      const chips=Array.from(ov.querySelectorAll('.gChip')),go=ov.querySelector('#gGo'),hint=ov.querySelector('#gHint');
+      function paint(){
+        chips.forEach(c=>{const on=sel.has(c.getAttribute('data-code'));
+          c.style.cssText=c.style.cssText.replace(/border:[^;]*;|background:[^;]*;|color:[^;]*;/g,'')+';'+(on?chipOn:chipOff);
+          c.querySelector('.gCk').textContent=on?'✓':'';});
+        go.disabled=!sel.size;go.style.opacity=sel.size?'1':'.4';go.style.cursor=sel.size?'pointer':'not-allowed';
+        hint.textContent=sel.size?sel.size+' grup'+(sel.size>1?'s':'')+' triat'+(sel.size>1?'s':''):'Tria almenys un grup';
+      }
+      chips.forEach(c=>c.onclick=()=>{const k=c.getAttribute('data-code');if(sel.has(k))sel.delete(k);else sel.add(k);paint();});
+      ov.querySelector('#gTots').onclick=()=>{grups.forEach(g=>sel.add(g.code));paint();};
+      ov.querySelector('#gCap').onclick=()=>{sel.clear();paint();};
+      ov.querySelector('#gX').onclick=()=>{if(ov.parentNode)_rm(ov);};
+      go.onclick=()=>{if(!sel.size)return;const codes=grups.map(g=>g.code).filter(c=>sel.has(c));if(ov.parentNode)_rm(ov);actaGrups(codes);};
+      paint();
+    },50);
+  }
+  function actaGrups(codes){
+    let total=0,mm={},sm={},al=[];
+    const prog=cP('Grup 1/'+codes.length+' · alumnes: 0');
+    function pr(){
+      const els=batxAmbInputs?gInpQ():gSelQ();
+      if(!els.length)return;
+      let susp=0,matsSusp=[];
+      els.forEach(el=>{
+        const mat=getNomMateria(el);
+        if(mat&&!(mat in mm))mm[mat]=0;
+        const nota=getNotaEl(el);
+        if(nota!==''&&mat&&esSuspes(nota)){mm[mat]++;susp++;matsSusp.push(mat);}
+      });
+      sm[total]=susp;al.push({num:total+1,count:susp,mats:matsSusp,nom:nomEscope()});total++;
+    }
+    function sg(){const nx=_q(NEXT_SEL);if(nx&&!nx.hasAttribute('disabled')){angular.element(nx).triggerHandler('click');return true;}return false;}
+    function eEG(cb){
+      let lC=0,sT=0,w=0;
+      const int=setInterval(()=>{
+        if(aturat){clearInterval(int);cb();return;}
+        w+=100;
+        const count=(batxAmbInputs?gInpQ():gSelQ()).length;
+        const bt=batxAmbInputs?true:_q("a.btn.btn-warning[data-ng-click='showCommentsModal()']");
+        if((bt||w>=4000)&&count===lC&&count>0){sT+=100;if(sT>=500){clearInterval(int);cb();}}
+        else{sT=0;lC=count;}
+        if(w>=20000){clearInterval(int);cb();}
+      },100);
+    }
+    function acabaG(){
+      sP(prog,(aturat?'Aturat · resum parcial':'Processament complet! ✓')+' · '+codes.length+' grup'+(codes.length>1?'s':'')+', '+total+' alumnes');
+      if(total>0)mR(total,mm,sm,al);else avisLlista('No s\'ha pogut llegir cap alumne.');
+    }
+    function loopG(k){
+      eEG(()=>{
+        if(!aturat)pr();
+        if(!aturat&&sg()){sP(prog,'Grup '+codes[k]+' ('+(k+1)+'/'+codes.length+') · alumnes: '+total);_st(()=>loopG(k),150);}
+        else if(aturat)acabaG();
+        else fesGrup(k+1);
+      });
+    }
+    function fesGrup(k){
+      if(k>=codes.length||aturat){acabaG();return;}
+      tornaGrups(ok=>{
+        if(!ok){aturat=true;avisLlista('No he pogut tornar a la llista de grups. Mostro el resum fins aquí.');acabaG();return;}
+        const row=gRowsG().find(r=>r.querySelector('td:nth-child(3)').innerText.trim()===codes[k]);
+        if(!row){fesGrup(k+1);return;}
+        sP(prog,'Grup '+codes[k]+' ('+(k+1)+'/'+codes.length+') · alumnes: '+total);
+        row.querySelector('a.glyphicon-new-window').click();
+        esperaCond(()=>!!_q("select[data-ng-model='contingut.qualitativa']")||(enLlista()&&llFiles().length>0),ok2=>{
+          if(aturat){acabaG();return;}
+          if(!ok2){fesGrup(k+1);return;}
+          if(_q("select[data-ng-model='contingut.qualitativa']")){_st(()=>loopG(k),1500);return;}
+          entraFila(0,ok3=>{if(!ok3){fesGrup(k+1);return;}_st(()=>loopG(k),3000);});
+        },20000);
+      });
+    }
+    fesGrup(0);
+  }
+  if(enGrups()){tM();oGrups();}else _st(bindTutoriaButtons,100);
 })();
