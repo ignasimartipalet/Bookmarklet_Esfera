@@ -433,6 +433,21 @@ var _st=(...a)=>setTimeout(...a);
       const el=_q("select[data-ng-model='contingut.qualitativa']")||document.body;
       let sc=angular.element(el).scope();
       for(let k=0;k<12&&sc;k++){const r=cercaNom(sc,0,new Set());if(r)return r;sc=sc.$parent;}
+      // 2) l'alumne actiu dins la llista del grup que fa servir la pròpia pàgina (botons Anterior/Següent)
+      sc=angular.element(el).scope();
+      for(let k=0;k<12&&sc;k++){
+        if(typeof sc.getAlumneActiuIndex==='function'&&Array.isArray(sc.matriculaAlumneAva)){
+          const o=sc.matriculaAlumneAva[sc.getAlumneActiuIndex()];
+          if(o&&typeof o==='object'){
+            if(typeof o.nomComplet==='string'&&o.nomComplet.trim())return o.nomComplet.replace(/\s+/g,' ').replace(/\s+,/g,',').trim();
+            const f=[o.cognom1,o.cognom2,o.nom].filter(x=>typeof x==='string'&&x);
+            if(f.length)return f.join(' ');
+            const kk=Object.keys(o).find(q=>/nom/i.test(q)&&typeof o[q]==='string'&&o[q].trim());
+            if(kk)return o[kk].replace(/\s+/g,' ').trim();
+          }
+        }
+        sc=sc.$parent;
+      }
     }catch(e){}
     return '';
   }
