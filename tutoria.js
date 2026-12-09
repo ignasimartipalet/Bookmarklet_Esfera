@@ -3,7 +3,9 @@
 Element.prototype.ap=Element.prototype.appendChild;
 var _c=(...a)=>document.createElement(...a);
 // Si l'alumne té diverses avaluacions (pestanyes), l'eina treballa sempre a la de «Professorat» (la que es pot editar), no a la primera
+var avaSel=null;
 function idxAva(panes){
+  if(typeof avaSel==='number'&&avaSel>=0&&avaSel<panes.length)return avaSel;
   const tabs=Array.from(document.querySelectorAll('#tabs > li'));
   let k=tabs.findIndex(li=>/professorat/i.test(li.textContent||''));
   if(k<0||k>=panes.length)k=panes.findIndex(p=>{const f=p.querySelector('fieldset');return f&&!f.disabled;});
@@ -399,6 +401,7 @@ var _st=(...a)=>setTimeout(...a);
   const chipDis='border:2px solid #e5e7eb;background:#f9fafb;color:#c0c4cc;cursor:not-allowed';
   const chipH=(k,ic,txt,dis,sub)=>'<div class="tChip" data-k="'+k+'" data-dis="'+(dis?1:0)+'" style="'+F+'padding:12px 14px;font-size:14px;font-weight:600;border-radius:12px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;text-align:left;transition:all .12s;'+(dis?chipDis:chipOff)+'"><span style="font-size:18px">'+ic+'</span><span style="flex:1">'+txt+(sub?'<span style="display:block;font-size:11px;font-weight:400;opacity:.7">'+sub+'</span>':'')+'</span><span class="tCk" style="font-size:15px"></span></div>';
   let mH='<div style="'+F+'text-align:center"><div style="width:52px;height:52px;background:#0f0f1a;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px">🎓</div><h2 style="'+F+'margin:0 0 4px;font-size:21px;font-weight:700;color:#0f0f1a">Eina de Tutoria'+(batxAmbInputs?' (batxillerat)':'')+'</h2><p style="'+F+'margin:0 0 18px;font-size:13px;color:#9ca3af">Marca què vols fer (es poden combinar)</p>'
+ +'<div id="tAvaBox"></div>'
  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
  +chipH('C','💬','Comentaris de tutor',false)
  +chipH('TS','📝','Treball de Síntesi',!teTS,teTS?'':'No disponible')
@@ -999,6 +1002,23 @@ var _st=(...a)=>setTimeout(...a);
     run();
   }
   function bindTutoriaButtons(){
+    // si l'alumne té diverses avaluacions (pestanyes), es pregunta sobre quina es treballa
+    const avBox=_id('tAvaBox');
+    if(avBox){
+      const lis=Array.from(document.querySelectorAll('#tabs > li'));
+      const panes=document.querySelectorAll('#my-tab-content > .tab-pane');
+      if(lis.length>=2&&panes.length>=2){
+        avaSel=null;avaSel=idxAva(Array.from(panes));
+        avBox.innerHTML='<div style="'+F+'margin:0 0 6px;text-align:left;font-size:11px;font-weight:600;color:#9ca3af;letter-spacing:.04em">SOBRE QUINA AVALUACIÓ</div><div style="display:grid;gap:8px;margin-bottom:14px">'
+          +lis.map((li,i)=>'<div class="avChip" data-i="'+i+'" style="'+F+'padding:10px 14px;font-size:13px;font-weight:600;border-radius:12px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;text-align:left;transition:all .12s"><span style="flex:1">'+escH((li.textContent||'').replace(/\s+/g,' ').trim()||('Avaluació '+(i+1)))+'</span><span class="avCk" style="font-size:15px"></span></div>').join('')+'</div>';
+        const avs=Array.from(avBox.querySelectorAll('.avChip'));
+        const pintaAv=()=>avs.forEach(c=>{const on=+c.getAttribute('data-i')===avaSel;
+          c.style.cssText=c.style.cssText.replace(/border:[^;]*;|background:[^;]*;|color:[^;]*;/g,'')+';'+(on?chipOn:chipOff);
+          c.querySelector('.avCk').textContent=on?'●':'';});
+        avs.forEach(c=>c.onclick=()=>{avaSel=+c.getAttribute('data-i');pintaAv();});
+        pintaAv();
+      }else{avBox.innerHTML='';avaSel=null;}
+    }
     const chips=Array.from(document.querySelectorAll('.tChip'));
     const go=_id('btnGo'),hint=_id('tHint');
     selMenu.clear();
