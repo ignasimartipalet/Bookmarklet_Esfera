@@ -2,7 +2,25 @@
 (function(){
 Element.prototype.ap=Element.prototype.appendChild;
 var _c=(...a)=>document.createElement(...a);
-var _q=(...a)=>document.querySelector(...a);
+// Si l'alumne té diverses avaluacions (pestanyes), l'eina treballa sempre a la de «Professorat» (la que es pot editar), no a la primera
+function idxAva(panes){
+  const tabs=Array.from(document.querySelectorAll('#tabs > li'));
+  let k=tabs.findIndex(li=>/professorat/i.test(li.textContent||''));
+  if(k<0||k>=panes.length)k=panes.findIndex(p=>{const f=p.querySelector('fieldset');return f&&!f.disabled;});
+  if(k<0)k=panes.findIndex(p=>p.classList.contains('active'));
+  return k<0?0:k;
+}
+function paneAva(){
+  const panes=Array.from(document.querySelectorAll('#my-tab-content > .tab-pane'));
+  return panes.length<2?null:(panes[idxAva(panes)]||null);
+}
+function asseguraTab(){
+  const panes=Array.from(document.querySelectorAll('#my-tab-content > .tab-pane'));
+  if(panes.length<2)return;
+  const li=document.querySelectorAll('#tabs > li')[idxAva(panes)];
+  if(li&&!li.classList.contains('active')){const a=li.querySelector('a');if(a)a.click();}
+}
+var _q=(...a)=>{const all=document.querySelectorAll(a[0]);if(all.length<2)return all[0]||null;const p=paneAva();if(p)for(const e of all)if(p.contains(e))return e;return all[0];};
 var _qa=(...a)=>document.querySelectorAll(...a);
 var _id=(...a)=>document.getElementById(...a);
 var _rm=(...a)=>document.body.removeChild(...a);
@@ -252,7 +270,7 @@ var _st=(...a)=>setTimeout(...a);
 
   // ── DETECCIÓ TREBALL DE SÍNTESI ──
   function gTSSelect(){
-    const rows=_qa('tr.alturallistat');
+    const rows=(paneAva()||document).querySelectorAll('tr.alturallistat');
     for(const row of rows){
       const tds=row.querySelectorAll('td');
       for(const td of tds){
@@ -716,7 +734,7 @@ var _st=(...a)=>setTimeout(...a);
     _st(()=>{const f=rows[0]&&rows[0]._c[modeNoms?0:1];if(f)f.focus();},120);
   }
 
-  function o1(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let prog=cP("Comentaris: 0"+tot);function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=cm.length){sP(prog,"Tots els comentaris processats! ✓");return;}sP(prog,"Comentaris: "+(i+1)+tot);let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);let c=(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c!==""){escriuCom(ta,c);sC.click();}_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)||(noms&&ent.every(e=>e.usat))){acaba(prog,"Tots els comentaris processats! ✓",ent);return;}if(llMode){llSeg(()=>{i++;_st(run,7000);});return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}},200);}arrenca([ent],run,()=>prog.remove());});}
+  function o1(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let prog=cP("Comentaris: 0"+tot);function run(){asseguraTab();if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=cm.length){sP(prog,"Tots els comentaris processats! ✓");return;}sP(prog,"Comentaris: "+(i+1)+tot);let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);let c=(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c!==""){escriuCom(ta,c);sC.click();}_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)||(noms&&ent.every(e=>e.usat))){acaba(prog,"Tots els comentaris processats! ✓",ent);return;}if(llMode){llSeg(()=>{i++;_st(run,7000);});return;}angular.element(next).triggerHandler('click');i++;_st(run,7000);}},500);},2000);}},200);}arrenca([ent],run,()=>prog.remove());});}
 
   // ── FUNCIÓ: NOMÉS TREBALL DE SÍNTESI ──
   function oTS(){tM();dTS(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let ts=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+ts.length;let prog=cP("TS: 0"+tot);
@@ -727,14 +745,14 @@ var _st=(...a)=>setTimeout(...a);
       if(sel){const v=sel.value;if(v===lVal){sT+=100;if(sT>=400){clearInterval(int);cb();}}else{sT=0;lVal=v;}}
       else{sT=0;lVal=null;}
     },100);}
-  function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=ts.length){sP(prog,"Treball de Síntesi processat! ✓");return;}sP(prog,"TS: "+(i+1)+tot);
+  function run(){asseguraTab();if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}if(!noms&&i>=ts.length){sP(prog,"Treball de Síntesi processat! ✓");return;}sP(prog,"TS: "+(i+1)+tot);
   esperaTS(()=>{posarTS(noms?textAlumne(ent,i):ts[i]);
   let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();
   let wS=setInterval(function(){if(aturat){clearInterval(wS);acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)||(noms&&ent.every(e=>e.usat))){acaba(prog,"Treball de Síntesi processat! ✓",ent);return;}if(llMode){llSeg(()=>{i++;_st(run,7000);});return;}angular.element(next).triggerHandler('click');i++;if(noms)_st(run,7000);else run();}},500);});}arrenca([ent],run,()=>prog.remove());});}
 
   // ── FUNCIÓ: COMENTARIS + TREBALL DE SÍNTESI ──
   function o4(){tM();dCTS(function(textC,textT){if(!textC.trim()&&!textT.trim())return;let noms=modeNoms;let entC=noms?parseNoms(textC):null;let entT=noms?parseNoms(textT):null;let ents=noms?entC.concat(entT):null;let cm=noms?[]:textC.split("\n");let ts=noms?[]:textT.split("\n");let i=0;let total=Math.max(cm.length,ts.length);let tot=noms?"":" / "+total;let prog=cP("Processant: 0"+tot);
-  function run(){if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}if(!noms&&i>=total){sP(prog,"Tot processat! ✓");return;}sP(prog,"Processant: "+(i+1)+tot);
+  function run(){asseguraTab();if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}if(!noms&&i>=total){sP(prog,"Tot processat! ✓");return;}sP(prog,"Processant: "+(i+1)+tot);
   posarTS(noms?textAlumne(entT,i):(ts[i]||''));
   let c=(noms?textAlumne(entC,i):(cm[i]||"")).trim();
   if(c!==""){let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}oB.click();let wM=setInterval(function(){if(aturat){clearInterval(wM);acaba(prog,"Aturat · "+i+" alumnes processats",ents);return;}let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);escriuCom(ta,c);sC.click();dP();}},200);}else{dP();}
@@ -774,6 +792,7 @@ var _st=(...a)=>setTimeout(...a);
       }
 
       function run(){
+        asseguraTab();
         if(aturat){acaba(prog,"Aturat · "+i+" alumnes processats",ent);return;}
         if(!noms&&i>=co.length){acaba(prog,"Consell orientador processat! ✓",ent);return;}
         sP(prog,"Consell orientador: "+(i+1)+tot);
@@ -845,12 +864,13 @@ var _st=(...a)=>setTimeout(...a);
   }
 
   function gInpQ(){
-    const q=[...document.querySelectorAll('input[name="quantitativa"]')].filter(el=>el.offsetParent!==null);
+    const R=paneAva()||document;
+    const q=[...R.querySelectorAll('input[name="quantitativa"]')].filter(el=>el.offsetParent!==null);
     if(q.length>0)return q;
-    return [...document.querySelectorAll('input[name="qualitativa"][type="number"]')].filter(el=>el.offsetParent!==null);
+    return [...R.querySelectorAll('input[name="qualitativa"][type="number"]')].filter(el=>el.offsetParent!==null);
   }
   function gSelQ(){
-    return [...document.querySelectorAll("select[data-ng-model='contingut.qualitativa']")].filter(s=>s.offsetParent!==null);
+    return [...(paneAva()||document).querySelectorAll("select[data-ng-model='contingut.qualitativa']")].filter(s=>s.offsetParent!==null);
   }
   function getNomMateria(el){
     const tr=el.closest("tr");
@@ -899,7 +919,7 @@ var _st=(...a)=>setTimeout(...a);
     },100);}
 
   function acabar(){sP(prog,aturat?"Aturat · resum parcial":"Processament complet! ✓");mR(total,mm,sm,al);}
-  function loop(){eE(()=>{if(!aturat)pr();if(!aturat&&sg()){_st(loop,150);}else{acabar();}});}arrenca([],loop,()=>prog.remove(),true);}
+  function loop(){asseguraTab();eE(()=>{if(!aturat)pr();if(!aturat&&sg()){_st(loop,150);}else{acabar();}});}arrenca([],loop,()=>prog.remove(),true);}
 
   function o3(){tM();dC(function(text){if(!text.trim())return;let noms=modeNoms;let ent=noms?parseNoms(text):null;let cm=noms?[]:text.split("\n");let i=0;let tot=noms?"":" / "+cm.length;let total=0,mm={},sm={},al=[];let prog=cP("Processant: 0"+tot);
 
@@ -938,7 +958,7 @@ var _st=(...a)=>setTimeout(...a);
   function aA(){acaba(prog,aturat?"Aturat · resum parcial":"Tot processat! ✓",ent);mR(total,mm,sm,al);}
   function dP(last){_st(function(){let sG=_q("a[data-ng-click='saveNotesAvaluacio()']");if(sG)sG.click();let wS=setInterval(function(){let alerts=_qa(".alert-success");let found=false;alerts.forEach(function(a){if(a.innerText.toLowerCase().includes("desat"))found=true;});if(found){clearInterval(wS);if(last||aturat||(noms&&ent.every(e=>e.usat))){aA();return;}let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");if(fi(next)){aA();return;}if(llMode){llSeg(()=>{i++;_st(rC,7000);});return;}angular.element(next).triggerHandler('click');i++;_st(rC,7000);}},500);},2000);}
   function eC(last,c0){let c=c0!==undefined?c0:(noms?textAlumne(ent,i):(cm[i]||"")).trim();if(c===""){dP(last);return;}let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(()=>eC(last,c),500);return;}oB.click();let wM=setInterval(function(){let ta=_q("textarea[data-ng-model='comentariGeneral.comentari']");let sC=_q("a[data-ng-click='saveComentariGeneral()']");if(ta&&sC){clearInterval(wM);escriuCom(ta,c);sC.click();dP(last);}},200);}
-  function rC(){if(aturat){aA();return;}sP(prog,"Processant: "+(i+1)+tot);eE(()=>{if(aturat){aA();return;}pD();let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");let isLast=fi(next);eC(isLast);});}arrenca([ent],rC,()=>prog.remove());});}
+  function rC(){asseguraTab();if(aturat){aA();return;}sP(prog,"Processant: "+(i+1)+tot);eE(()=>{if(aturat){aA();return;}pD();let next=_q("a[data-ng-click=\"canviAlumne('next')\"]");let isLast=fi(next);eC(isLast);});}arrenca([ent],rC,()=>prog.remove());});}
 
   const selMenu=new Set();
   function oEsb(){
@@ -953,6 +973,7 @@ var _st=(...a)=>setTimeout(...a);
   function esborra(){
     let i=0,n=0;let prog=cP("Esborrant: 0");
     function run(){
+        asseguraTab();
       if(aturat){sP(prog,"Aturat · "+n+" alumnes esborrats");return;}
       sP(prog,"Esborrant: "+(i+1));
       let oB=_q("a[data-ng-click='showCommentsModal()']");if(!oB){_st(run,500);return;}
@@ -1090,6 +1111,7 @@ var _st=(...a)=>setTimeout(...a);
       if(total>0)mR(total,mm,sm,al);else avisLlista('No s\'ha pogut llegir cap alumne.');
     }
     function loopG(k){
+      asseguraTab();
       eEG(()=>{
         if(!aturat)pr();
         if(!aturat&&sg()){sP(prog,'Grup '+codes[k]+' ('+(k+1)+'/'+codes.length+') · alumnes: '+total);_st(()=>loopG(k),150);}
