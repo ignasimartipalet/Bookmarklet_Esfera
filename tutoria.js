@@ -3,7 +3,7 @@
 Element.prototype.ap=Element.prototype.appendChild;
 var _c=(...a)=>document.createElement(...a);
 // Si l'alumne té diverses avaluacions (pestanyes), l'eina treballa sempre a la de «Professorat» (la que es pot editar), no a la primera
-var avaSel=null;
+var avaSel=null,avaTriat=false;
 function idxAva(panes){
   if(typeof avaSel==='number'&&avaSel>=0&&avaSel<panes.length)return avaSel;
   const tabs=Array.from(document.querySelectorAll('#tabs > li'));
@@ -448,6 +448,19 @@ var _st=(...a)=>setTimeout(...a);
     torna(ok=>{if(!ok){aturat=true;cb();return;}entraFila(idx,ok2=>{if(!ok2)aturat=true;cb();});});
   }
   function avisLlista(msg){let ov=cO('<div style="'+F+';text-align:center"><div style="font-size:34px;margin-bottom:8px">⚠️</div><p style="'+F+'font-size:14px;color:#374151;line-height:1.5;margin:0 0 16px">'+msg+'</p><button id="llOk" style="'+F+'width:100%;padding:12px;font-size:14px;font-weight:600;border:none;border-radius:12px;background:#0f0f1a;color:#fff;cursor:pointer">Tancar</button></div>',null);_st(()=>{const b=_id('llOk');if(b)b.onclick=()=>{if(ov.parentNode)_rm(ov);};},50);}
+  // en entrar al primer alumne (des de llistes) pregunta sobre quina avaluació es treballa
+  function preguntaAva(cb){
+    const lis=Array.from(document.querySelectorAll('#tabs > li'));
+    const panes=document.querySelectorAll('#my-tab-content > .tab-pane');
+    if(avaTriat||lis.length<2||panes.length<2){cb();return;}
+    const def=idxAva(Array.from(panes));
+    const ov=document.createElement('div');ov.setAttribute('data-esfera','1');
+    ov.style.cssText='position:fixed;inset:0;background:rgba(15,15,26,.45);z-index:2147483647;display:flex;align-items:center;justify-content:center';
+    ov.innerHTML='<div style="'+F+'background:#fff;border-radius:16px;padding:22px;width:min(420px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)"><p style="'+F+'margin:0 0 4px;font-size:16px;font-weight:700;color:#0f0f1a">Sobre quina avaluació?</p><p style="'+F+'margin:0 0 14px;font-size:12px;color:#6b7280">Aquest alumne en té diverses.</p><div style="display:grid;gap:8px">'
+      +lis.map((li,i)=>'<div class="avPick" data-i="'+i+'" style="'+F+'padding:10px 14px;font-size:13px;font-weight:600;border-radius:12px;cursor:pointer;'+(i===def?chipOn:chipOff)+'">'+escH((li.textContent||'').replace(/\s+/g,' ').trim()||('Avaluació '+(i+1)))+(i===def?' (suggerida)':'')+'</div>').join('')+'</div></div>';
+    document.body.appendChild(ov);
+    ov.querySelectorAll('.avPick').forEach(c=>c.onclick=()=>{avaSel=+c.getAttribute('data-i');avaTriat=true;ov.remove();cb();});
+  }
   function arrenca(llistes,run,cancel,ordre){
     llMode=false;
     const nm=modeNoms&&!ordre;
@@ -464,7 +477,7 @@ var _st=(...a)=>setTimeout(...a);
     }
     entraFila(nm?llCib[0]:0,ok=>{
       if(!ok){llMode=false;avisLlista('No he pogut entrar a l\'alumne.');if(cancel)cancel();return;}
-      _st(go,nm?2500:4000);
+      preguntaAva(()=>_st(go,nm?2500:4000));
     });
   }
 
@@ -1008,16 +1021,16 @@ var _st=(...a)=>setTimeout(...a);
       const lis=Array.from(document.querySelectorAll('#tabs > li'));
       const panes=document.querySelectorAll('#my-tab-content > .tab-pane');
       if(lis.length>=2&&panes.length>=2){
-        avaSel=null;avaSel=idxAva(Array.from(panes));
+        avaSel=null;avaTriat=false;avaSel=idxAva(Array.from(panes));
         avBox.innerHTML='<div style="'+F+'margin:0 0 6px;text-align:left;font-size:11px;font-weight:600;color:#9ca3af;letter-spacing:.04em">SOBRE QUINA AVALUACIÓ</div><div style="display:grid;gap:8px;margin-bottom:14px">'
           +lis.map((li,i)=>'<div class="avChip" data-i="'+i+'" style="'+F+'padding:10px 14px;font-size:13px;font-weight:600;border-radius:12px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;text-align:left;transition:all .12s"><span style="flex:1">'+escH((li.textContent||'').replace(/\s+/g,' ').trim()||('Avaluació '+(i+1)))+'</span><span class="avCk" style="font-size:15px"></span></div>').join('')+'</div>';
         const avs=Array.from(avBox.querySelectorAll('.avChip'));
         const pintaAv=()=>avs.forEach(c=>{const on=+c.getAttribute('data-i')===avaSel;
           c.style.cssText=c.style.cssText.replace(/border:[^;]*;|background:[^;]*;|color:[^;]*;/g,'')+';'+(on?chipOn:chipOff);
           c.querySelector('.avCk').textContent=on?'●':'';});
-        avs.forEach(c=>c.onclick=()=>{avaSel=+c.getAttribute('data-i');pintaAv();});
+        avs.forEach(c=>c.onclick=()=>{avaSel=+c.getAttribute('data-i');avaTriat=true;pintaAv();});
         pintaAv();
-      }else{avBox.innerHTML='';avaSel=null;}
+      }else{avBox.innerHTML='';avaSel=null;avaTriat=false;}
     }
     const chips=Array.from(document.querySelectorAll('.tChip'));
     const go=_id('btnGo'),hint=_id('tHint');
@@ -1150,8 +1163,8 @@ var _st=(...a)=>setTimeout(...a);
         esperaCond(()=>!!_q("select[data-ng-model='contingut.qualitativa']")||(enLlista()&&llFiles().length>0),ok2=>{
           if(aturat){acabaG();return;}
           if(!ok2){fesGrup(k+1);return;}
-          if(_q("select[data-ng-model='contingut.qualitativa']")){_st(()=>loopG(k),1500);return;}
-          entraFila(0,ok3=>{if(!ok3){fesGrup(k+1);return;}_st(()=>loopG(k),3000);});
+          if(_q("select[data-ng-model='contingut.qualitativa']")){preguntaAva(()=>_st(()=>loopG(k),1500));return;}
+          entraFila(0,ok3=>{if(!ok3){fesGrup(k+1);return;}preguntaAva(()=>_st(()=>loopG(k),3000));});
         },20000);
       });
     }
