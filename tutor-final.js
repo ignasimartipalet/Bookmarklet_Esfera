@@ -10,6 +10,64 @@ var _ba=(...a)=>document.body.appendChild(...a);
 var _st=(...a)=>setTimeout(...a);
   // Neteja el text enganxat des d'Excel/Sheets: una cel·la entre cometes (amb salts de línia, tabulacions
   // o cometes dobles) es llegeix com un sol text. Un canvi d'alumne és només un salt de línia fora de cometes.
+  // Avís persistent: les notes s'apliquen a la pantalla però NO es desen soles
+  function avisDesar(){
+    if(document.getElementById('esfera-avis-desar'))return;
+    const vistos=new Set(document.querySelectorAll('.alert-success'));
+    const d=_c('div');d.id='esfera-avis-desar';d.setAttribute('data-esfera','1');
+    d.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:2147483647;background:#fef3c7;color:#92400e;border:1.5px solid #f59e0b;font:600 13px system-ui,sans-serif;padding:10px 16px;border-radius:100px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:92vw;';
+    const sp=_c('span');sp.textContent='⚠️ Notes aplicades però NO desades: recorda prémer «Desa» abans de sortir.';
+    const x=_c('button');x.textContent='✕';x.title='Tancar l\'avís';x.style.cssText='border:none;background:transparent;color:#92400e;font-size:14px;cursor:pointer;padding:0 2px;';
+    d.ap(sp);d.ap(x);_ba(d);
+    let iv=null;
+    const fora=()=>{clearInterval(iv);document.removeEventListener('click',onClick,true);window.removeEventListener('beforeunload',onUnload);d.remove();};
+    const onClick=e=>{const a=e.target&&e.target.closest?e.target.closest('a,button'):null;if(!a||d.contains(a)||a.closest('#esfera-overlay'))return;
+      const ng=a.getAttribute('data-ng-click')||'';if(/save|desa/i.test(ng)||/^\s*desa\s*$/i.test(a.textContent||''))setTimeout(fora,1500);};
+    const onUnload=e=>{e.preventDefault();e.returnValue='';};
+    x.onclick=fora;
+    document.addEventListener('click',onClick,true);
+    window.addEventListener('beforeunload',onUnload);
+    iv=setInterval(()=>{if(!d.isConnected){fora();return;}
+      if(Array.from(document.querySelectorAll('.alert-success')).some(a=>!vistos.has(a)&&/desat/i.test(a.textContent||'')))fora();},700);
+  }
+
+  // ── Eines de la graella: moure/inserir/treure files i copiar-ho tot ──
+  // o: {host, rows:()=>[[inputs]], first:()=>1a columna que es mou, ensure:n=>, after:()=>, focus:(r,c)=>}
+  function einesGraella(o){
+    let cur=0,tot=false;
+    const R=()=>o.rows(),cs=r=>(R()[r]||[]).slice(o.first());
+    const get=r=>cs(r).map(x=>x.value),put=(r,v)=>cs(r).forEach((x,i)=>{x.value=v[i]||'';});
+    const buit=r=>cs(r).map(()=>'');
+    const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px;';
+    const lab=document.createElement('span');lab.style.cssText='font:500 11px system-ui,sans-serif;color:#9ca3af;margin-right:2px;';bar.appendChild(lab);
+    const pinta=()=>{lab.textContent='Fila '+(cur+1)+':';};pinta();
+    const mkB=(t,tip,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.title=tip;b.style.cssText='padding:5px 10px;font:500 12px system-ui,sans-serif;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;color:#374151;cursor:pointer;';b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=fn;bar.appendChild(b);return b;};
+    const fet=()=>{pinta();o.after();o.focus(cur,o.first());};
+    const mou=d=>{const t=cur+d;if(t<0)return;o.ensure(t+1);const a=get(cur),b=get(t);put(cur,b);put(t,a);cur=t;fet();};
+    const ins=()=>{const n=R().length;o.ensure(n+1);for(let i=n;i>cur;i--)put(i,get(i-1));put(cur,buit(cur));fet();};
+    const del=()=>{const n=R().length;for(let i=cur;i<n-1;i++)put(i,get(i+1));put(n-1,buit(n-1));fet();};
+    mkB('⬆ Puja','Puja la fila (Alt+↑)',()=>mou(-1));
+    mkB('⬇ Baixa','Baixa la fila (Alt+↓)',()=>mou(1));
+    mkB('＋ Fila buida','Insereix una fila buida aquí i desplaça la resta cap avall',ins);
+    mkB('− Treu fila','Elimina aquesta fila i fa pujar la resta',del);
+    const q=v=>/[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+    const text=()=>{const L=R().map(r=>r.slice(o.first()).map(x=>q(String(x.value).replace(/[\r\n]+/g,' ').trim())));while(L.length&&L[L.length-1].every(x=>!x))L.pop();return L.map(r=>r.join('\t')).join('\n');};
+    const copia=t=>{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).catch(()=>fb(t));fb(t);return Promise.resolve();};
+    const fb=t=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;';document.body.appendChild(a);a.select();try{document.execCommand('copy');}catch(e){}a.remove();};
+    const bc=mkB('📋 Copia tot','Copia tota la graella (es pot enganxar a Excel o Sheets). També: Ctrl+A i Ctrl+C dins la graella',()=>{copia(text());bc.textContent='✓ Copiat';setTimeout(()=>{bc.textContent='📋 Copia tot';},1500);});
+    o.host.after(bar);
+    const marca=on=>{tot=on;o.host.style.outline=on?'2px solid #3b82f6':'';};
+    o.host.addEventListener('focusin',e=>{const i=R().findIndex(r=>r.includes(e.target));if(i>=0){cur=i;pinta();}});
+    o.host.addEventListener('keydown',e=>{
+      if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();e.stopImmediatePropagation();mou(e.key==='ArrowUp'?-1:1);return;}
+      if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='a'){e.preventDefault();marca(true);return;}
+      if(tot&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='c'){e.preventDefault();copia(text());marca(false);return;}
+      if(tot&&!(e.ctrlKey||e.metaKey||e.key==='Shift'||e.key==='Control'||e.key==='Meta'))marca(false);
+    },true);
+    o.host.addEventListener('mousedown',()=>{if(tot)marca(false);});
+    o.host.addEventListener('copy',e=>{if(!tot)return;e.preventDefault();e.clipboardData.setData('text/plain',text());marca(false);});
+    return bar;
+  }
   function netejaExcel(text){
     const s=String(text==null?'':text).replace(/\r\n?/g,'\n'),n=s.length;
     const out=[];let row=[],i=0;
@@ -311,6 +369,7 @@ var _st=(...a)=>setTimeout(...a);
       const nRows0=Math.max(6,tgTA.length+2);
       for(let i=0;i<nRows0;i++)addRow();
       aplicaMode();
+      einesGraella({host:gridEl,rows:()=>rows.map(cellsOf),first:()=>modeNoms?0:1,ensure:n=>{while(rows.length<n)addRow();},after:gSync,focus:focusCell});
       clr.onclick=()=>{rows.forEach(tr=>cellsOf(tr).forEach((x,ci)=>{if(ci===0&&!modeNoms)return;x.value='';}));if(info){info.style.color='#9ca3af';info.textContent='';}gSync();};
       // exposa la lectura per al botó d'aplicar
       gridEl._llegeix=llegeix;gridEl._mode=()=>modeNoms;
@@ -343,6 +402,7 @@ var _st=(...a)=>setTimeout(...a);
       let n=0;
       textes.forEach((t,i)=>{if(i<textareas.length&&t){posaText(textareas[i],t);n++;}});
       if(ov.parentNode)_rm(ov);
+      if(n>0)avisDesar();
       const pill=_c('div');
       pill.style.cssText=F+'position:fixed;top:20px;right:20px;padding:12px 20px;background:#0f0f1a;color:#fff;font-size:13px;font-weight:500;border-radius:100px;z-index:999998;box-shadow:0 8px 28px rgba(0,0,0,0.22);display:flex;align-items:center;gap:10px';
       pill.innerHTML='<span style="width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block"></span><span>'+n+' alumnes actualitzats ✓</span>';
